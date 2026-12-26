@@ -374,11 +374,11 @@ select {
   border-radius: 6px;
   cursor: pointer;
 }
-#about {
+.profile {
   display: flex;
   gap: 6%;
   align-items: center;
-  padding-block: 54px;
+  padding-block: 20px;
 }
 #about img {
   width: clamp(160px, 23vw, 260px);
@@ -389,7 +389,7 @@ select {
     0 0 0 1px var(--line),
     10px 12px 0 var(--tint);
 }
-#about p {
+.profile p {
   max-width: 72ch;
   margin-bottom: 12px;
 }
@@ -612,7 +612,7 @@ dialog::backdrop {
     width: 40%;
     padding-inline: 2px;
   }
-  #about {
+  .profile {
     display: block;
     padding-block: 30px;
   }
@@ -705,5 +705,36 @@ dialog::backdrop {
   }
   .stamp {
     line-height: 28px;
+  }
+}
+
+#interests {
+  padding: 16px 0 12px;
+}
+#interests h3 {
+  font-size: 32px;
+  margin-bottom: 24px;
+}
+#interests .tiles {
+  grid-template-columns: repeat(3, 1fr);
+}
+#interests h4 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.profile a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 900px) {
+  #interests .tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  #interests .tiles {
+    grid-template-columns: 1fr;
   }
 }

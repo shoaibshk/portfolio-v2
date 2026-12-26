@@ -62,7 +62,7 @@ const entries = [
     "Manipal University Jaipur",
     "BTech · Computer Science Engineering",
     "Jaipur, India",
-    "For my final project, I used Python and OpenCV to detect objects left unattended in video. During my last semester I also started my internship at CarDekho.",
+    "For my final project, I used Python and OpenCV to detect objects left unattended in video. I also led 15 volunteers at TEDx Manipal University Jaipur. During my last semester I started my internship at CarDekho.",
   ],
 ];
 export default function Journey() {
@@ -117,7 +117,9 @@ export default function Journey() {
                 <small>
                   {from} – {to} · {type}
                 </small>
-                <b>{name} <span aria-hidden="true">+</span></b>
+                <b>
+                  {name} <span aria-hidden="true">+</span>
+                </b>
                 {title}
                 <span className="snippet">
                   <span>{entries[i][6].split(". ")[0]}.</span>

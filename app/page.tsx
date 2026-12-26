@@ -111,7 +111,7 @@ export default function Home() {
             <p>
               {quick
                 ? "4+ years in software engineering · 4 workstreams · Weekly releases"
-                : "I grew up in Dubai, studied engineering in India and now call Toronto home. I like figuring out why everyday tasks take so long, then building something to make them easier."}
+                : "I manage custom print projects from the first quote to pickup. When a deadline shifts, I’m the one figuring out what we can still deliver and how."}
             </p>
             <div className="row">
               <a
@@ -139,29 +139,89 @@ export default function Home() {
           </span>
         </div>
         <section id="about">
-          <img src="/shoaib.jpg" width="220" height="220" alt="Shoaib Shaikh" />
-          <div>
-            <small>About me</small>
-            <h2>Hi, I’m Shoaib.</h2>
-            <p>
-              I’m the person who looks up one small thing and ends up reading
-              about it for hours. Lately, that curiosity has had me building
-              Squeegy, a tool to help me sort through job alerts.
-            </p>
-            {!quick && (
-              <>
+          <div className="profile">
+            <img
+              src="/shoaib.jpg"
+              width="220"
+              height="220"
+              alt="Shoaib Shaikh"
+            />
+            <div>
+              <small>About me</small>
+              <h2>
+                The person behind the process<em>.</em>
+              </h2>
+              {quick ? (
                 <p>
-                  I started out writing software. Somewhere between debugging
-                  retail orders and planning weekly releases, I got curious
-                  about who decides what gets built. That question brought me to
-                  Toronto for a master’s in project management. Now I manage
-                  print projects and shipping operations, and I’d love to bring
-                  my engineering background into a team building practical AI
-                  products.
+                  I manage print production and shipping operations in Toronto.
+                  My software experience includes building Java integrations and
+                  coordinating weekly releases for E.Leclerc’s retail platform.
                 </p>
-              </>
-            )}
+              ) : (
+                <>
+                  <p>
+                    I like a good operational puzzle. Someone needs a banner by
+                    Friday. My first question is usually, “What time does the
+                    event start?” A Friday pickup looks fine on a schedule until
+                    you find out the doors open at nine.
+                  </p>
+                  <p>
+                    At heart, I’m someone who enjoys building and improving
+                    things. If I catch myself doing the same task three times,
+                    there’s a good chance I’ll spend the evening figuring out
+                    how to avoid doing it a fourth.
+                  </p>
+                  <p>
+                    That’s how <a href="/projects/squeegy/">Squeegy</a> came
+                    about. I kept seeing the same jobs across different alerts
+                    and wanted one place to see what I’d already reviewed. I’d
+                    love to lead a team building tools like that for people who
+                    spend too much of their day keeping track of work.
+                  </p>
+                </>
+              )}
+            </div>
           </div>
+          {!quick && (
+            <div id="interests">
+              <h3>
+                Beyond the work<em>.</em>
+              </h3>
+              <div className="tiles">
+                {[
+                  [
+                    "Football",
+                    "Give me a close game and I’ll happily spend another 90 minutes debating the substitutions.",
+                  ],
+                  [
+                    "Hiking",
+                    "The harder the trail, the better. Half the fun for me is picking the route.",
+                  ],
+                  [
+                    "Fitness",
+                    "I’m getting back into a routine. These days, the win is showing up again the following week.",
+                  ],
+                  [
+                    "Rabbit holes",
+                    "“Let me look that up” is a dangerous thing for me to say if we’re due somewhere soon.",
+                  ],
+                  [
+                    "Business ideas",
+                    "My favourite dinner conversation starts with “Someone should really make…” and ends with us working out who’d pay for it.",
+                  ],
+                  [
+                    "AI experiments",
+                    "I like giving a new tool a boring job, then seeing how much time I spend checking its work. Sometimes I’m faster.",
+                  ],
+                ].map(([name, copy]) => (
+                  <article key={name}>
+                    <h4>{name}</h4>
+                    <p>{copy}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
         <section id="work">
           <div className="row">
@@ -245,44 +305,6 @@ export default function Home() {
             ))}
           </div>
         </section>
-        {!quick && (
-          <section id="interests">
-            <small>Outside the office</small>
-            <h2>
-              Beyond the work<em>.</em>
-            </h2>
-            <div className="tiles">
-              {[
-                [
-                  "Football",
-                  "I’m happy on the pitch or watching a match. Either way, I’ll have opinions about the tactics.",
-                ],
-                [
-                  "Hiking",
-                  "I like a trail that makes me work for the view. I’ll probably overplan the hike.",
-                ],
-                [
-                  "TEDx Jaipur",
-                  "At Manipal University Jaipur, I led a team of 15 volunteers behind the scenes at our TEDx event.",
-                ],
-                [
-                  "AI experiments",
-                  "I like trying new tools on small annoyances, like seeing the same job in three different alerts.",
-                ],
-                [
-                  "Business ideas",
-                  "I’m always up for a long conversation about whether a little everyday frustration could become a business.",
-                ],
-              ].map(([name, copy], i) => (
-                <article key={name}>
-                  <small>0{i + 1} /</small>
-                  <h3>{name}</h3>
-                  <p>{copy}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
         <section id="contact" className="row">
           <h2>Get in touch</h2>
           <a href="mailto:iamshoaibshk@gmail.com">Email ↗</a>
