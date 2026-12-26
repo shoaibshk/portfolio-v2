@@ -111,7 +111,12 @@ export default function Journey() {
             >
               <span className="stamp" aria-hidden="true">
                 {from.slice(-4)}
-                <img alt="" src={"/marks/" + marks[i] + ".webp"} />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                  src={"/marks/" + marks[i] + ".webp"}
+                />
               </span>
               <span className="stop">
                 <small>

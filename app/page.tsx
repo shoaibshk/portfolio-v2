@@ -138,6 +138,8 @@ export default function Home() {
         <section id="about">
           <div className="profile">
             <img
+              loading="lazy"
+              decoding="async"
               src="/shoaib.jpg"
               width="220"
               height="220"
@@ -268,7 +270,12 @@ export default function Home() {
               ["Quality", "Principles in Quality Management"],
             ].map(([badge, name]) => (
               <div className="badge" key={badge}>
-                <img src={"/marks/" + badge + ".webp"} alt="" />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={"/marks/" + badge + ".webp"}
+                  alt=""
+                />
                 <b>{name}</b>
               </div>
             ))}

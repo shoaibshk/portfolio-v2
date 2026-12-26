@@ -1,4 +1,4 @@
-import { Children, useRef, useState, type ReactNode } from "react";
+import { useEffect, Children, useRef, useState, type ReactNode } from "react";
 
 export function Carousel({
   label,
@@ -125,48 +125,93 @@ export function Carousel({
   );
 }
 
+function Scene({ name, color }: { name: string; color: string }) {
+  const node = useRef<HTMLDivElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const element = node.current!;
+    if (!("IntersectionObserver" in window)) {
+      setLoaded(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setLoaded(true);
+        setVisible(entry.isIntersecting);
+      },
+      { rootMargin: "140px 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div
+      ref={node}
+      className={"scene " + name + (visible ? " onscreen" : "")}
+      style={{ backgroundColor: color }}
+      aria-hidden="true"
+    >
+      {loaded && (
+        <>
+          <img
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            src={"/interests/" + name + ".webp"}
+            width="618"
+            height="307"
+          />
+          <i />
+        </>
+      )}
+    </div>
+  );
+}
+
 const hobbies = [
   [
-    "⚽",
+    "football",
     "Football",
     "I’ll play, watch, or happily spend the trip home debating the one substitution that would’ve changed everything.",
     "#d4e7bf",
   ],
   [
-    "🥾",
+    "hiking",
     "Hiking",
     "The harder the trail, the better. I love the quiet stretch when everyone stops talking and just takes in the view.",
     "#ffdab9",
     "View my completed trails",
   ],
   [
-    "📚",
+    "reading",
     "Reading",
     "I love a book that leaves me with one idea I can’t wait to bring up in conversation.",
     "#f3d5be",
     "View my reading recommendations",
   ],
   [
-    "🎧",
+    "music",
     "Music",
     "There’s always that one song I’ll play on repeat until I know exactly when the best part kicks in.",
     "#e3dafb",
     "What’s on my current playlist?",
   ],
   [
-    "🏋️",
+    "fitness",
     "Fitness",
     "I’m getting back into a routine, one session at a time. The part I’m working on most is showing up again next week.",
     "#f8d5cd",
   ],
   [
-    "🐇",
+    "research",
     "Rabbit holes",
     "I’ll look something up for five minutes. Two hours later I’ve got twelve tabs open and a new favourite subject.",
     "#ffe7aa",
   ],
   [
-    "🤖",
+    "ai",
     "AI experiments",
     "Give me a repetitive task and I’ll probably spend the evening trying to teach a computer to do it.",
     "#c7e7ed",
@@ -198,15 +243,9 @@ export function Interests() {
         Beyond the work<em>.</em>
       </h3>
       <Carousel label="interest">
-        {hobbies.map(([emoji, title, description, color, link]) => (
+        {hobbies.map(([name, title, description, color, link]) => (
           <article className="hobby" key={title}>
-            <div
-              className="scene"
-              style={{ backgroundColor: color }}
-              aria-hidden="true"
-            >
-              <span>{emoji}</span>
-            </div>
+            <Scene name={name} color={color} />
             <h4>{title}</h4>
             <p>{description}</p>
             {link && (

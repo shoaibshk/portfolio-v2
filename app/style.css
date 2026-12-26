@@ -380,7 +380,7 @@ select {
   align-items: center;
   padding-block: 20px;
 }
-#about img {
+.profile img {
   width: clamp(160px, 23vw, 260px);
   height: auto;
   border-radius: 50%;
@@ -616,7 +616,7 @@ dialog::backdrop {
     display: block;
     padding-block: 30px;
   }
-  #about img {
+  .profile img {
     display: block;
     margin: 0 auto 28px;
   }
@@ -797,35 +797,144 @@ dialog::backdrop {
   align-items: center;
 }
 .scene {
+  position: relative;
+  aspect-ratio: 618/307;
   width: 100%;
-  height: 152px;
-  display: grid;
-  place-items: center;
   border-radius: 14px;
   overflow: hidden;
-  background-image:
-    radial-gradient(
-      circle at 50% 50%,
-      #ffffff55 0 52px,
-      transparent 53px 67px,
-      #ffffff66 68px 69px,
-      transparent 70px 94px,
-      #ffffff52 95px 96px,
-      transparent 97px
-    ),
-    linear-gradient(140deg, #fff6, transparent);
+  isolation: isolate;
+  perspective: 600px;
 }
-.scene span {
-  font:
-    62px/1 "Apple Color Emoji",
-    "Segoe UI Emoji",
-    "Noto Color Emoji",
-    sans-serif;
-  filter: drop-shadow(0 7px 5px #482b1720);
-  transition: transform 0.32s;
+.scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.front .scene:hover span {
-  transform: rotate(-10deg) scale(1.13);
+.scene i {
+  position: absolute;
+  pointer-events: none;
+}
+.scene.music i {
+  top: 6%;
+  left: 51%;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, #0003 0 1px, transparent 1px 3px),
+    conic-gradient(#080809, #484646, #121113, #100f0f, #515151, #080809);
+  box-shadow: 0 4px 8px #0008;
+}
+.scene.music i:before {
+  content: "";
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #160c06 0 6%, transparent 7%),
+    conic-gradient(#ca5339 0 30%, #fcbb77 30% 72%, #0e5858 72%);
+}
+.scene.reading i {
+  top: 7%;
+  left: 54%;
+  width: 27%;
+  height: 86%;
+  background: url("/interests/reading.webp") 74% 50% / 370.37% 116.28%;
+  border-radius: 2% 5% 6% 1%;
+  transform-origin: left center;
+  opacity: 0;
+}
+.scene.ai i,
+.scene.football i,
+.scene.hiking i,
+.scene.research i,
+.scene.fitness i {
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 25%,
+    #ffd79730 50%,
+    transparent 75%
+  );
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front .onscreen:not(.music):not(.reading) img {
+    animation: glide 4.8s ease-in-out both;
+  }
+  .front .onscreen.hiking img {
+    transform-origin: 65% 35%;
+  }
+  .front .onscreen.football img {
+    transform-origin: 50% 0%;
+  }
+  .front .onscreen.research img {
+    transform-origin: 32% 75%;
+  }
+  .front .onscreen:not(.music):not(.reading) i {
+    animation: glint 4.5s ease-in-out;
+  }
+  .front .onscreen.reading i {
+    animation: turnPage 4.8s ease-in-out;
+  }
+  .front .onscreen.music i {
+    animation: spinRecord 4.8s ease-in-out;
+  }
+}
+@keyframes glide {
+  from {
+    transform: scale(1.13);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(-60%);
+  }
+  50% {
+    opacity: 1;
+  }
+  99% {
+    transform: translateX(60%);
+    opacity: 0;
+  }
+}
+@keyframes turnPage {
+  0%,
+  15% {
+    transform: rotateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  45% {
+    transform: rotateY(-64deg) skewY(-5deg);
+    filter: brightness(1.14);
+  }
+  65% {
+    transform: rotateY(-126deg) skewY(5deg);
+    filter: brightness(0.81);
+  }
+  82% {
+    opacity: 1;
+    transform: rotateY(-179deg);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes spinRecord {
+  to {
+    transform: rotate(720deg);
+  }
 }
 .hobby h4 {
   font-size: 26px;
@@ -880,9 +989,7 @@ dialog::backdrop {
   .deck {
     grid-template-columns: 84%;
   }
-  .scene {
-    height: 126px;
-  }
+
   .hobby p {
     margin-inline: 0;
   }
@@ -894,8 +1001,7 @@ dialog::backdrop {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .slide,
-  .scene span {
+  .slide {
     transition: none;
   }
 }
