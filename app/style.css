@@ -399,31 +399,31 @@ select {
   --gap: 44px;
   --size: 96px;
 }
-.road li {
+.road > li {
   --accent: #bf691e;
   --next: #bb482b;
 }
-.road li:nth-child(2) {
+.road > li:nth-child(2) {
   --accent: #bb482b;
   --next: #974457;
 }
-.road li:nth-child(3) {
+.road > li:nth-child(3) {
   --accent: #974457;
   --next: #707f34;
 }
-.road li:nth-child(4) {
+.road > li:nth-child(4) {
   --accent: #707f34;
   --next: #347962;
 }
-.road li:nth-child(5) {
+.road > li:nth-child(5) {
   --accent: #347962;
   --next: #267692;
 }
-.road li:nth-child(6) {
+.road > li:nth-child(6) {
   --accent: #267692;
   --next: #257d81;
 }
-.road li:last-child {
+.road > li:last-child {
   --accent: #257d81;
   --next: #257d81;
 }
@@ -453,10 +453,10 @@ select {
   width: 10px;
   background: linear-gradient(var(--accent) 50%, var(--next));
 }
-.road li:first-child button::before {
+.road > li:first-child button::before {
   border-radius: 8px 8px 0 0;
 }
-.road li:last-child button::before {
+.road > li:last-child button::before {
   border-radius: 0 0 8px 8px;
 }
 .road button::after {
@@ -474,7 +474,9 @@ select {
   gap: 24px;
   padding-right: var(--gap);
   position: relative;
-  font: bold clamp(40px, 4.4vw, 64px)/1 Georgia;
+  font:
+    bold clamp(40px, 4.4vw, 64px)/1 Arial,
+    sans-serif;
   letter-spacing: -2px;
   color: var(--tone);
 }
@@ -517,15 +519,15 @@ select {
   box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 @media (min-width: 761px) {
-  .road li:nth-child(even) .stamp {
+  .road > li:nth-child(even) .stamp {
     grid-column: 2;
     flex-direction: row-reverse;
     padding: 0 0 0 var(--gap);
   }
-  .road li:nth-child(even) .stamp::after {
+  .road > li:nth-child(even) .stamp::after {
     left: 0;
   }
-  .road li:nth-child(even) .stop {
+  .road > li:nth-child(even) .stop {
     grid-row: 1;
     grid-column: 1;
     text-align: right;
@@ -1003,5 +1005,179 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .slide {
     transition: none;
+  }
+}
+.postnominals {
+  display: inline-block;
+  font-size: clamp(17px, 1.9vw, 25px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.hero h1 {
+  font-size: clamp(56px, 7vw, 100px);
+}
+@media (max-width: 920px) {
+  .hero h1 {
+    font-size: clamp(48px, 7.7vw, 67px);
+  }
+}
+@media (max-width: 380px) {
+  .hero h1 {
+    font-size: clamp(41px, 13vw, 49px);
+  }
+  .postnominals {
+    font-size: 15px;
+  }
+}
+.periods {
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  margin-bottom: 24px;
+  --label: 126px;
+  --total: 94px;
+}
+.periods button {
+  display: grid;
+  grid-template-columns: var(--label) 1fr var(--total);
+  text-align: left;
+  width: 100%;
+  align-items: center;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--ink);
+}
+.periods button:hover,
+.periods button[aria-expanded="true"] {
+  background: var(--tint);
+}
+.periods button > span:last-child {
+  text-align: right;
+  font-weight: 400;
+  color: var(--body);
+}
+.years {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 var(--total) 10px var(--label);
+  font-size: 12px;
+  color: var(--body);
+}
+.track {
+  position: relative;
+  background: var(--line);
+  height: 8px;
+  border-radius: 10px;
+}
+.track span {
+  position: absolute;
+  height: 100%;
+  border-radius: 10px;
+  background: var(--ink);
+}
+.periods button:nth-of-type(4) .track span,
+.periods button:nth-of-type(7) .track span {
+  background: color-mix(in srgb, var(--gold) 80%, var(--ink));
+}
+.road button {
+  scroll-margin-top: 100px;
+}
+.road .stop b,
+.stamp {
+  color: var(--ink);
+}
+.road .role,
+.road .brief,
+.road .reveal {
+  display: block;
+}
+.role {
+  font-weight: 600;
+}
+.brief {
+  margin-top: 6px;
+  text-wrap: pretty;
+}
+.reveal {
+  color: var(--ink);
+  font-weight: bold;
+  margin-top: 10px;
+}
+.road > li:not(.current):not(:focus-within):not(:hover) .stamp {
+  opacity: 0.55;
+}
+.road > li:not(.current):not(:focus-within):not(:hover) .stop {
+  opacity: 0.82;
+}
+.current .stamp img {
+  transform: scale(1.08);
+}
+.road .expanded {
+  background: var(--tint);
+  border-radius: 22px;
+}
+.bio {
+  max-width: 740px;
+  margin: auto;
+  padding: 14px 28px 25px;
+  color: var(--body);
+}
+.bio li {
+  margin-bottom: 9px;
+}
+.bio ul {
+  padding-left: 19px;
+}
+.bio a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp,
+  .stop,
+  .stamp img {
+    transition:
+      opacity 0.35s,
+      transform 0.35s;
+  }
+  .current .stamp {
+    letter-spacing: -0.015em;
+  }
+  .bio:not([hidden]) {
+    animation: detailOpen 0.28s ease-out;
+  }
+  @keyframes detailOpen {
+    from {
+      opacity: 0;
+      transform: translateY(-7px);
+    }
+  }
+}
+@media (max-width: 760px) {
+  .periods {
+    padding: 12px 8px;
+    --label: 87px;
+    --total: 68px;
+  }
+  .periods button {
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .years {
+    font-size: 10px;
+  }
+  .road button {
+    scroll-margin-top: 136px;
+  }
+  .road .stop {
+    padding-right: 7px;
+  }
+  .bio {
+    padding: 5px 18px 18px;
   }
 }

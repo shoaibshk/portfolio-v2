@@ -8,7 +8,15 @@ const entries = [
     "The UPS Store",
     "Project & Operations Manager",
     "Toronto",
-    "I manage print projects from the first estimate to pickup. That can mean checking artwork, getting a proof approved and finding a supplier who can meet a tight deadline. I also train staff and step in when shipments get held up.",
+    "Managed daily orders, supplier deadlines and customer escalations.",
+    [
+      "Coordinated more than 50 service requests a day, improving turnaround time by 5%.",
+      "Tracked work across three service streams to identify requests waiting on a decision.",
+      "Checked costs, specifications and supplier schedules before committing to pickup dates.",
+      "Used AI to assist with reporting and resource planning, reducing manual reconciliation by 25%.",
+    ],
+    "2025-09",
+    "",
   ],
   [
     "Mar 2025",
@@ -17,7 +25,15 @@ const entries = [
     "Northeastern University",
     "Risk Management Tutor",
     "Toronto",
-    "I worked with graduate students on project risks. In weekly sessions I broke down the concepts, gave feedback and followed up with students and faculty.",
+    "Helped graduate students apply risk management to project decisions.",
+    [
+      "Led at least six tutoring sessions for a group of over 20 graduate students.",
+      "Broke complex risk concepts into steps students could apply to their projects.",
+      "Reviewed student work and tailored feedback to individual learning gaps.",
+      "Followed up with students and faculty to track progress between sessions.",
+    ],
+    "2025-03",
+    "2025-06",
   ],
   [
     "Mar 2024",
@@ -26,7 +42,15 @@ const entries = [
     "Staples Canada",
     "Print & Marketing Services · Part time",
     "Toronto",
-    "While studying, I worked on 30 to 50 orders a shift. I checked files, discussed paper and finishing options with customers and arranged shipments.",
+    "Balanced part-time production work with graduate studies.",
+    [
+      "Processed 30 to 50 orders per shift, prioritising work by pickup deadline.",
+      "Checked artwork and print specifications before production, helping reduce reprints by 5%.",
+      "Advised customers on paper, finishing and production options.",
+      "Coordinated shipments through Purolator, FedEx and DHL.",
+    ],
+    "2024-03",
+    "2025-09",
   ],
   [
     "Jan 2024",
@@ -35,7 +59,15 @@ const entries = [
     "Northeastern University",
     "MSc Project Management · Business Analysis",
     "Toronto",
-    "After four years in software, I wanted to understand how teams decide what to build. I focused on business analysis and put project planning into practice through the Koda Vida Community Club capstone.",
+    "Planned a community events programme for my graduate capstone.",
+    [
+      "Focused on business analysis within the MSc in Project Management.",
+      "Developed a Microsoft Project schedule for more than 50 Koda Vida community events.",
+      "Tracked milestones and risks across the event calendar.",
+      "Built status dashboards so the team could review upcoming deadlines together.",
+    ],
+    "2024-01",
+    "2025-06",
   ],
   [
     "1 Aug 2019",
@@ -44,7 +76,16 @@ const entries = [
     "Sopra Steria",
     "Software Engineer → Senior Software Engineer / Project Coordinator",
     "India",
-    "I wrote Java integrations and investigated issues in orders and payments for E.Leclerc’s retail platform. My role grew to include tracking dependencies across four workstreams for weekly releases. I received the Pinnacle Award in 2021.",
+    "Coordinated weekly releases for E.Leclerc’s B2B retail platform.",
+    [
+      "Built Java integrations for orders and payments and investigated production issues.",
+      "Tracked 30+ Jira items per sprint across four workstreams, improving sprint predictability by 14%.",
+      "Led planning, stand-ups and retrospectives for a seven-person team.",
+      "Standardised release records across Jira, Confluence and ServiceNow, cutting reconciliation effort by 28%.",
+      "Received the Pinnacle Award in 2021.",
+    ],
+    "2019-08",
+    "2023-12",
   ],
   [
     "Jan 2019",
@@ -53,7 +94,15 @@ const entries = [
     "CarDekho.com · GirnarSoft",
     "Software Engineering Intern",
     "India",
-    "I worked on the migration to a redesigned CarDekho website, contributing to both frontend and backend changes. I worked with designers and engineers to bring updated interface components into the site.",
+    "Helped migrate CarDekho to its redesigned website.",
+    [
+      "Worked with designers to translate revised layouts into interface components.",
+      "Implemented front-end changes for the redesigned site.",
+      "Contributed to back-end changes needed for the migration.",
+      "Worked with engineers to integrate the updated components into the existing platform.",
+    ],
+    "2019-01",
+    "2019-06",
   ],
   [
     "Jun 2015",
@@ -62,9 +111,40 @@ const entries = [
     "Manipal University Jaipur",
     "BTech · Computer Science Engineering",
     "Jaipur, India",
-    "For my final project, I used Python and OpenCV to detect objects left unattended in video. I also led 15 volunteers at TEDx Manipal University Jaipur. During my last semester I started my internship at CarDekho.",
+    "Studied computer vision and led volunteers at TEDx on campus.",
+    [
+      "Studied computer science engineering with a focus on software development.",
+      "Built a Python and OpenCV project to detect objects left unattended in video.",
+      "Led 15 volunteers coordinating logistics for a TEDx event with more than 100 attendees.",
+      "Combined final-semester coursework with a software engineering internship at CarDekho.",
+    ],
+    "2015-06",
+    "2019-05",
   ],
+] as const;
+const month = (v: string) =>
+  Number(v.slice(0, 4)) * 12 + Number(v.slice(5)) - 1;
+const origin = month("2015-06");
+const labels = [
+  "The UPS Store",
+  "Tutor · NEU",
+  "Staples",
+  "MSc · NEU",
+  "Sopra Steria",
+  "CarDekho",
+  "BTech · MUJ",
 ];
+const projects = ["print", "", "", "koda", "isocel", "", ""];
+function duration(n: number) {
+  const years = Math.floor(n / 12),
+    months = n % 12;
+  return [
+    years ? years + " yr" + (years === 1 ? "" : "s") : "",
+    months ? months + " mo" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 export default function Journey() {
   const marks = ["UPS", "NEU", "Staples", "NEU", "Sopra", "CarDekho", "MUJ"];
   const road = useRef<HTMLOListElement>(null);
@@ -91,82 +171,161 @@ export default function Journey() {
       window.removeEventListener("resize", update);
     };
   }, []);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [active, setActive] = useState(0);
-  const [start, end, kind, place, role, city, description] = entries[active];
+
+  const [active, setActive] = useState<number | null>(null);
+  const [now, setNow] = useState(month("2026-12"));
+  useEffect(() => {
+    const today = new Date();
+    setNow(today.getFullYear() * 12 + today.getMonth());
+  }, []);
+  function expand(i: number) {
+    setActive(active === i ? null : i);
+    if (active !== i)
+      requestAnimationFrame(() => {
+        const button = road.current?.children[i]?.querySelector("button");
+        if (button) {
+          button.focus({ preventScroll: true });
+          button.scrollIntoView({
+            block: "start",
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+              .matches
+              ? "instant"
+              : "smooth",
+          });
+        }
+      });
+  }
   return (
     <section id="experience">
       <small>2015 — Present</small>
-      <h2>Work & education</h2>
-      <p>Choose a stop on the timeline to see what I worked on.</p>
-      <ol ref={road} className="road">
-        {entries.map(([from, to, type, name, title], i) => (
-          <li key={from} className={i === focus ? "current" : ""}>
-            <button
-              aria-haspopup="dialog"
-              onClick={() => {
-                setActive(i);
-                dialog.current?.showModal();
-              }}
-            >
-              <span className="stamp" aria-hidden="true">
-                {from.slice(-4)}
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  alt=""
-                  src={"/marks/" + marks[i] + ".webp"}
-                />
-              </span>
-              <span className="stop">
-                <small>
-                  {from} – {to} · {type}
-                </small>
-                <b>
-                  {name} <span aria-hidden="true">+</span>
-                </b>
-                {title}
-                <span className="snippet">
-                  <span>{entries[i][6].split(". ")[0]}.</span>
+      <h2>Work &amp; education</h2>
+      <p>Choose a date range to explore a role or degree.</p>
+      <div className="periods" role="group" aria-label="Work and study dates">
+        <div className="years">
+          <span>Jun 2015</span>
+          <span>2019</span>
+          <span>2023</span>
+          <span>Now</span>
+        </div>
+        {entries.map(
+          (
+            [from, to, kind, place, role, city, summary, points, start, end],
+            i,
+          ) => {
+            const span = (end ? month(end) : now) - month(start) + 1;
+            return (
+              <button
+                key={from}
+                onClick={() => expand(i)}
+                aria-label={
+                  place +
+                  " " +
+                  role +
+                  ", " +
+                  from +
+                  " to " +
+                  to +
+                  ", " +
+                  duration(span)
+                }
+                aria-expanded={active === i}
+                aria-controls={"bio-" + i}
+              >
+                <span>{labels[i]}</span>
+                <span className="track">
+                  <span
+                    style={{
+                      left:
+                        (100 * (month(start) - origin)) / (now - origin + 1) +
+                        "%",
+                      width: (100 * span) / (now - origin + 1) + "%",
+                    }}
+                  />
                 </span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <dialog
-        ref={dialog}
-        aria-labelledby="employer"
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
+                <span>{duration(span)}</span>
+              </button>
+            );
+          },
+        )}
+      </div>
+      <ol
+        ref={road}
+        className="road"
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && active !== null) {
+            road.current?.children[active].querySelector("button")?.focus();
+            setActive(null);
+          }
         }}
       >
-        <article>
-          <button
-            className="close"
-            onClick={() => dialog.current?.close()}
-            aria-label="Close details"
-          >
-            ✕
-          </button>
-          <small>
-            {kind} · {city}
-          </small>
-          <h2 id="employer">{place}</h2>
-          <strong>{role}</strong>
-          <p>
-            {start} – {end}
-          </p>
-          {active === 0 && <p>Official title · Operations Manager</p>}
-          <p>{description}</p>
-          {place === "Sopra Steria" && (
-            <a href="/projects/isocel/">Explore ISOCEL ↗</a>
-          )}
-          {place === "The UPS Store" && (
-            <a href="/projects/print/">See print operations ↗</a>
-          )}
-        </article>
-      </dialog>
+        {entries.map(
+          (
+            [from, to, type, name, title, city, summary, points, start, end],
+            i,
+          ) => {
+            const open = active === i;
+            return (
+              <li
+                key={from}
+                className={
+                  open ? "current expanded" : i === focus ? "current" : ""
+                }
+              >
+                <button
+                  aria-expanded={open}
+                  aria-controls={"bio-" + i}
+                  onClick={() => expand(i)}
+                >
+                  <span className="stamp" aria-hidden="true">
+                    {from.slice(-4)}
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                      src={"/marks/" + marks[i] + ".webp"}
+                    />
+                  </span>
+                  <span className="stop">
+                    <small>
+                      {from} – {to} ·{" "}
+                      <span style={{ whiteSpace: "nowrap" }}>
+                        {duration((end ? month(end) : now) - month(start) + 1)}
+                      </span>
+                    </small>
+                    <b>{name}</b>
+                    <span className="role">{title}</span>
+                    <span className="brief">{summary}</span>
+                    <span className="reveal">
+                      {open
+                        ? "Hide details −"
+                        : type === "Education"
+                          ? "View education +"
+                          : "View experience +"}
+                    </span>
+                  </span>
+                </button>
+                <div className="bio" id={"bio-" + i} hidden={!open}>
+                  <small>
+                    {type} · {city}
+                    {i === 0 ? " · Official title: Operations Manager" : ""}
+                  </small>
+                  <ul>
+                    {points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                  {projects[i] && (
+                    <a href={"/projects/" + projects[i] + "/"}>
+                      Explore{" "}
+                      {["print operations", "", "", "Koda Vida", "ISOCEL"][i]} →
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          },
+        )}
+      </ol>
     </section>
   );
 }

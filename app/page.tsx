@@ -113,7 +113,8 @@ export default function Home() {
           <div>
             <small>● Open to opportunities　 /　 Toronto</small>
             <h1>
-              Shoaib{quick ? " " : <br />}Shaikh<em>_</em>
+              Shoaib{quick ? " " : <br />}Shaikh
+              <span className="postnominals">, PMP, CSPO</span>
             </h1>
             <strong>Project Coordinator & Project Manager</strong>
             <p>
@@ -187,7 +188,7 @@ export default function Home() {
                 </>
               )}
               <a className="inlineCred" href="#certifications">
-                PMP · CSPO · MSc Project Management
+                View certifications & training ↓
               </a>
             </div>
           </div>

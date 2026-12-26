@@ -33,7 +33,7 @@ with sync_playwright() as pw:
             expect(interests.locator('dialog')).to_be_visible()
             if name=='Reading':
                 expect(interests.locator('li')).to_have_count(3)
-                if os.getenv('CAPTURE'): page.screenshot(path=f'../journal/v9/books-{width}.png')
+                if os.getenv('CAPTURE'): page.screenshot(path=f'../journal/v10/books-{width}.png')
             page.keyboard.press('Escape')
         interests.get_by_role('button',name='Previous interest').click()
         for region in (projects, interests):
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
             expect(projects.locator('.card')).to_have_count(count)
         if os.getenv('CAPTURE'):
             page.add_style_tag(content='header{visibility:hidden}')
-            projects.screenshot(path=f'../journal/v9/projects-{width}.png')
+            projects.screenshot(path=f'../journal/v10/projects-{width}.png')
             page.add_style_tag(content='header{visibility:visible}')
         picker = page.get_by_label('Colour theme')
         expect(picker).to_have_value('sand')
@@ -62,8 +62,8 @@ with sync_playwright() as pw:
             el.scroll_into_view_if_needed()
             el.evaluate('img=>img.decode()')
         for i in (0,4,1):
-            page.locator('.road li').nth(i).evaluate('el=>el.scrollIntoView({block:"center"})')
-            expect(page.locator('.road li').nth(i)).to_have_class('current')
+            page.locator('.road > li').nth(i).evaluate('el=>el.scrollIntoView({block:"center"})')
+            expect(page.locator('.road > li').nth(i)).to_have_class('current')
         for value in ['navy', 'sand', 'pearl', 'olive', 'dark', 'emerald']:
             picker.select_option(value)
             expect(picker).to_have_value(value)
@@ -77,26 +77,39 @@ with sync_playwright() as pw:
             stop.evaluate("el=>el.scrollIntoView({block:'center'})")
             page.wait_for_timeout(550)
             stop.click()
-            expect(page.locator('#experience dialog')).to_be_visible()
+            expect(stop).to_have_attribute('aria-expanded','true')
+            detail=page.locator('.bio:visible')
+            expect(detail).to_be_visible()
+            assert detail.locator('li').count()>=4
+            if 'Sopra Steria' in stop.inner_text() and os.getenv('CAPTURE'):
+                page.wait_for_timeout(750)
+                page.locator('.expanded').screenshot(path=f'../journal/v10/sopra-{width}.png')
             if 'CarDekho' in stop.inner_text():
-                expect(page.locator('#experience dialog')).to_contain_text('Jun 2019')
-                if os.getenv('CAPTURE'):
-                    page.screenshot(path=f'../journal/v9/09-internship-{width}.png')
+                expect(stop).to_contain_text('Jun 2019')
             page.keyboard.press('Escape')
+            expect(stop).to_have_attribute('aria-expanded','false')
+        expect(page.locator('h1')).to_contain_text('Shaikh, PMP, CSPO')
+        expect(page.locator('.periods button')).to_have_count(7)
+        expect(page.locator('.periods button').last).to_contain_text('4 yrs')
+        page.locator('.periods button').last.click()
+        expect(page.locator('#bio-6')).to_be_visible()
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(800)
         if os.getenv('CAPTURE'):
             page.add_style_tag(content="header{visibility:hidden}")
             for section in ['certifications','interests']:
-                page.locator('#'+section).screenshot(path=f'../journal/v9/{section}-{width}.png')
+                page.locator('#'+section).screenshot(path=f'../journal/v10/{section}-{width}.png')
             page.mouse.move(0,0)
             page.evaluate('document.activeElement.blur()')
-            page.locator('.road li').nth(3).evaluate('el=>el.scrollIntoView({block:"center"})')
+            page.locator('.road > li').nth(3).evaluate('el=>el.scrollIntoView({block:"center"})')
             page.wait_for_timeout(550)
-            page.locator('#experience').screenshot(path=f'../journal/v9/10-road-{width}.png')
-            page.locator('#about').screenshot(path=f'../journal/v9/11-about-{width}.png')
+            page.locator(".periods").screenshot(path=f"../journal/v10/periods-{width}.png")
+            page.locator('#experience').screenshot(path=f'../journal/v10/10-road-{width}.png')
+            page.locator('#about').screenshot(path=f'../journal/v10/11-about-{width}.png')
             page.add_style_tag(content="header{visibility:visible}")
         page.evaluate('scrollTo(0,0)')
         if os.getenv('CAPTURE'):
-            page.screenshot(path=f'../journal/v9/12-home-{width}.png')
+            page.screenshot(path=f'../journal/v10/12-home-{width}.png')
         page.get_by_role('button', name='Dark mode').click()
         page.reload(wait_until='networkidle')
         expect(page.locator('html')).to_have_attribute('data-theme','dark')
@@ -110,7 +123,7 @@ with sync_playwright() as pw:
         page.locator('.card').click()
         expect(page.locator('h1')).to_have_text('ISOCEL')
         if os.getenv('CAPTURE') and width == 1440:
-            page.screenshot(path='../journal/v9/13-isocel.png')
+            page.screenshot(path='../journal/v10/13-isocel.png')
         page.go_back(wait_until='networkidle')
         expect(page.locator('.card')).to_have_count(1)
         for slug in ('squeegy','quickplate','print','isocel','koda','lifestyle'):
