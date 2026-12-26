@@ -43,6 +43,10 @@ with sync_playwright() as pw:
             page.add_style_tag(content="header{visibility:hidden}")
             for section in ['certifications','interests']:
                 page.locator('#'+section).screenshot(path=f'../journal/review/{section}-{width}.png')
+            page.mouse.move(0,0)
+            page.evaluate('document.activeElement.blur()')
+            page.locator('.road li').nth(3).evaluate('el=>el.scrollIntoView({block:"center"})')
+            page.wait_for_timeout(550)
             page.locator('#experience').screenshot(path=f'../journal/review/10-road-{width}.png')
             page.locator('#about').screenshot(path=f'../journal/review/11-about-{width}.png')
             page.add_style_tag(content="header{visibility:visible}")

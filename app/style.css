@@ -396,49 +396,168 @@ select {
 .road {
   list-style: none;
   padding: 0;
+  --gap: 44px;
+  --size: 96px;
+}
+.road li {
+  --accent: #bf691e;
+  --next: #bb482b;
+}
+.road li:nth-child(2) {
+  --accent: #bb482b;
+  --next: #974457;
+}
+.road li:nth-child(3) {
+  --accent: #974457;
+  --next: #707f34;
+}
+.road li:nth-child(4) {
+  --accent: #707f34;
+  --next: #347962;
+}
+.road li:nth-child(5) {
+  --accent: #347962;
+  --next: #267692;
+}
+.road li:nth-child(6) {
+  --accent: #267692;
+  --next: #257d81;
+}
+.road li:last-child {
+  --accent: #257d81;
+  --next: #257d81;
 }
 .road button {
   display: grid;
-  align-items: center;
-  grid-template-columns: 215px 1fr 30px;
-  width: 100%;
-  text-align: left;
-  color: var(--body);
-  font: 15px/1.45 Arial;
-  background: none;
-  border: 0;
-  padding: 0;
-}
-.dates {
-  font: 14px monospace;
-  color: var(--ink);
-}
-.stop {
   position: relative;
-  border-left: 2px solid var(--line);
-  padding: 18px 30px;
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  font: 15px/1.5 Arial;
+  color: var(--body);
+  border: none;
+  padding: 18px 0;
+  min-height: 148px;
+  background: none;
+  --tone: color-mix(in srgb, var(--accent) 68%, var(--ink));
 }
-.stop:before {
+.road button::before,
+.road button::after {
   content: "";
   position: absolute;
-  left: -8px;
-  top: calc(50% - 7px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.road button::before {
+  inset-block: 0;
+  width: 10px;
+  background: linear-gradient(var(--accent) 50%, var(--next));
+}
+.road li:first-child button::before {
+  border-radius: 8px 8px 0 0;
+}
+.road li:last-child button::before {
+  border-radius: 0 0 8px 8px;
+}
+.road button::after {
   width: 14px;
   height: 14px;
-  border-radius: 100%;
-  background: var(--ink);
-  box-shadow: 0 0 0 5px var(--paper);
+  border: 5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 2px 7px #0002;
+}
+.stamp {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 24px;
+  padding-right: var(--gap);
+  position: relative;
+  font: bold clamp(40px, 4.4vw, 64px)/1 Georgia;
+  letter-spacing: -2px;
+  color: var(--tone);
+}
+.stamp::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  height: 3px;
+  width: var(--gap);
+  background: var(--accent);
+}
+.stamp img {
+  width: var(--size);
+  height: var(--size);
+  padding: 10px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: white;
+  border: 3px solid var(--accent);
+  box-shadow: 0 6px 16px #34190912;
+}
+.stop {
+  padding: 0 var(--gap);
+  text-align: left;
 }
 .stop b {
   display: block;
-  font-size: 21px;
+  font-size: 22px;
+  color: var(--tone);
 }
-.road button:hover {
-  background: var(--tint);
+.stop small {
   color: var(--body);
+  font: 600 12px/1.6 Arial;
+  letter-spacing: 0.04em;
 }
-.road button > :last-child {
-  font-size: 21px;
+.road button:hover b {
+  text-decoration: underline;
+}
+.road .current button::after {
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+@media (min-width: 761px) {
+  .road li:nth-child(even) .stamp {
+    grid-column: 2;
+    flex-direction: row-reverse;
+    padding: 0 0 0 var(--gap);
+  }
+  .road li:nth-child(even) .stamp::after {
+    left: 0;
+  }
+  .road li:nth-child(even) .stop {
+    grid-row: 1;
+    grid-column: 1;
+    text-align: right;
+  }
+}
+@media (max-width: 760px) {
+  .road {
+    --size: 62px;
+    --gap: 14px;
+  }
+  .road button {
+    grid-template-columns: 90px 1fr;
+  }
+  .road button::before,
+  .road button::after {
+    left: 90px;
+  }
+  .stamp {
+    flex-direction: column-reverse;
+    gap: 10px;
+    font-size: 28px;
+    letter-spacing: -1px;
+  }
+  .stamp img {
+    padding: 5px;
+  }
+  .stop {
+    padding: 0 0 0 21px;
+  }
+  .stop b {
+    font-size: 18px;
+  }
 }
 dialog {
   border: 1px solid var(--line);
@@ -501,27 +620,6 @@ dialog::backdrop {
     display: block;
     margin: 0 auto 28px;
   }
-  .road button {
-    grid-template-columns: 1fr 25px;
-    position: relative;
-    padding: 16px 0 16px 22px;
-    border-left: 2px solid var(--line);
-    border-radius: 0;
-  }
-  .dates {
-    grid-column: 1/-1;
-    font-size: 13px;
-  }
-  .stop {
-    border: none;
-    padding: 5px 0;
-  }
-  .stop:before {
-    left: -30px;
-  }
-  .stop b {
-    font-size: 18px;
-  }
 }
 .tiles {
   display: grid;
@@ -551,16 +649,6 @@ dialog::backdrop {
   text-align: center;
   font: 16px/1.45 Arial;
 }
-.stop img {
-  float: right;
-  width: 78px;
-  height: 52px;
-  background: white;
-  object-fit: contain;
-  padding: 5px;
-  border-radius: 9px;
-  margin: 0 0 8px 10px;
-}
 .snippet {
   display: grid;
   grid-template-rows: 0fr;
@@ -580,17 +668,7 @@ dialog::backdrop {
   opacity: 1;
   margin-top: 10px;
 }
-.current button {
-  background: var(--tint);
-}
-.current .stop:before {
-  box-shadow: 0 0 0 5px var(--gold);
-}
 @media (max-width: 650px) {
-  .stop img {
-    width: 56px;
-    height: 40px;
-  }
   .tiles .badge {
     display: flex;
     align-items: center;
@@ -616,5 +694,16 @@ dialog::backdrop {
   .road .snippet span {
     opacity: 1;
     margin-top: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .stamp::after {
+    top: calc(var(--size) / 2);
+  }
+  .road button::after {
+    margin-top: -38px;
+  }
+  .stamp {
+    line-height: 28px;
   }
 }

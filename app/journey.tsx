@@ -38,7 +38,7 @@ const entries = [
     "After four years in software, I wanted to understand how teams decide what to build. I focused on business analysis and put project planning into practice through the Koda Vida Community Club capstone.",
   ],
   [
-    "Aug 2019",
+    "1 Aug 2019",
     "Dec 2023",
     "Work",
     "Sopra Steria",
@@ -109,19 +109,20 @@ export default function Journey() {
                 dialog.current?.showModal();
               }}
             >
-              <span className="dates">
-                {from} – {to}
+              <span className="stamp" aria-hidden="true">
+                {from.slice(-4)}
+                <img alt="" src={"/marks/" + marks[i] + ".webp"} />
               </span>
               <span className="stop">
-                <img alt="" src={"/marks/" + marks[i] + ".webp"} />
-                <small>{type}</small>
-                <b>{name}</b>
+                <small>
+                  {from} – {to} · {type}
+                </small>
+                <b>{name} <span aria-hidden="true">+</span></b>
                 {title}
                 <span className="snippet">
                   <span>{entries[i][6].split(". ")[0]}.</span>
                 </span>
               </span>
-              <span aria-hidden="true">↗</span>
             </button>
           </li>
         ))}
