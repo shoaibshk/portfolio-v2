@@ -13,8 +13,31 @@ with sync_playwright() as pw:
         page.goto(url, wait_until='networkidle')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         expect(page.locator('.card')).to_have_count(4)
+        assert page.locator('#about img').evaluate('img=>img.naturalWidth') > 0
+        picker = page.get_by_label('Colour theme')
+        for value in ['navy', 'sand', 'pearl', 'olive', 'dark', 'emerald']:
+            picker.select_option(value)
+            expect(picker).to_have_value(value)
+        picker.select_option('navy')
+        page.reload(wait_until='networkidle')
+        expect(picker).to_have_value('navy')
+        picker.select_option('emerald')
+        for stop in page.locator('.road button').all():
+            stop.click()
+            expect(page.locator('dialog')).to_be_visible()
+            if 'CarDekho' in stop.inner_text():
+                expect(page.locator('dialog')).to_contain_text('Jun 2019')
+                if os.getenv('CAPTURE'):
+                    page.screenshot(path=f'../journal/09-internship-{width}.png')
+            page.keyboard.press('Escape')
         if os.getenv('CAPTURE'):
-            page.screenshot(path=f'../journal/06-home-{width}.png')
+            page.add_style_tag(content="header{visibility:hidden}")
+            page.locator('#experience').screenshot(path=f'../journal/10-road-{width}.png')
+            page.locator('#about').screenshot(path=f'../journal/11-about-{width}.png')
+            page.add_style_tag(content="header{visibility:visible}")
+        page.evaluate('scrollTo(0,0)')
+        if os.getenv('CAPTURE'):
+            page.screenshot(path=f'../journal/12-home-{width}.png')
         page.get_by_role('button', name='Dark mode').click()
         page.reload(wait_until='networkidle')
         expect(page.locator('html')).to_have_attribute('data-theme','dark')
@@ -23,12 +46,12 @@ with sync_playwright() as pw:
         with page.expect_download() as download:
             page.get_by_text('Résumé ↓').click()
         assert Path(download.value.path()).read_bytes().startswith(b'%PDF')
-        page.get_by_role('button', name='Engineering').click()
+        page.get_by_role('button', name='Engineering', exact=True).click()
         expect(page.locator('.card')).to_have_count(1)
         page.locator('.card').click()
         expect(page.locator('h1')).to_have_text('ISOCEL')
         if os.getenv('CAPTURE') and width == 1440:
-            page.screenshot(path='../journal/07-isocel.png')
+            page.screenshot(path='../journal/13-isocel.png')
         page.go_back(wait_until='networkidle')
         expect(page.locator('.card')).to_have_count(1)
         for slug in ('squeegy','quickplate','print','isocel'):

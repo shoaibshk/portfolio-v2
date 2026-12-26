@@ -12,7 +12,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}",
+              "try{const p=localStorage.getItem('palette');if(p)document.documentElement.dataset.palette=p;if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}",
           }}
         />
         {children}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Journey from "./journey";
 import { work } from "./work";
 function Sculpture() {
   return (
@@ -32,6 +33,7 @@ function Sculpture() {
   );
 }
 export default function Home() {
+  const [palette, setPalette] = useState("emerald");
   const [quick, setQuick] = useState(false),
     [dark, setDark] = useState(false),
     [filter, setFilter] = useState("All");
@@ -39,6 +41,7 @@ export default function Home() {
     const selected = new URLSearchParams(location.search).get("area");
     if (selected && work.some((item) => item.area === selected))
       setFilter(selected);
+    setPalette(document.documentElement.dataset.palette || "emerald");
     setDark(document.documentElement.dataset.theme === "dark");
   }, []);
   function toggle() {
@@ -56,6 +59,7 @@ export default function Home() {
           <a className="logo" href="#top">
             &lt;SS /&gt;
           </a>
+          <a href="#about">About</a>
           <a href="#work">Projects</a>
           <a href="#experience">Experience</a>
           <a href="#contact">Contact</a>
@@ -67,6 +71,30 @@ export default function Home() {
           >
             {quick ? "Full portfolio" : "Recruiter view"}
           </button>
+          <select
+            aria-label="Colour theme"
+            value={dark ? "dark" : palette}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (value === "dark") {
+                if (!dark) toggle();
+                return;
+              }
+              if (dark) toggle();
+              setPalette(value);
+              document.documentElement.dataset.palette = value;
+              try {
+                localStorage.setItem("palette", value);
+              } catch {}
+            }}
+          >
+            <option value="emerald">Ivory & Emerald</option>
+            <option value="navy">Cream & Navy</option>
+            <option value="sand">Sand & Terracotta</option>
+            <option value="pearl">Pearl & Burgundy</option>
+            <option value="olive">Cashmere & Olive</option>
+            <option value="dark">Original Dark</option>
+          </select>
           <button aria-label="Dark mode" aria-pressed={dark} onClick={toggle}>
             {dark ? "☀" : "☾"}
           </button>
@@ -83,7 +111,7 @@ export default function Home() {
             <p>
               {quick
                 ? "4+ years in software engineering · 4 workstreams · Weekly releases"
-                : "I started out building software for a retail platform. Today I plan print production in Toronto and build tools that cut repetitive work out of my job search."}
+                : "I grew up in Dubai, studied engineering in India and now call Toronto home. I like figuring out why everyday tasks take so long, then building something to make them easier."}
             </p>
             <div className="row">
               <a
@@ -110,6 +138,35 @@ export default function Home() {
             <b>MSc</b> Project Management
           </span>
         </div>
+        <section id="about">
+          <img src="/shoaib.jpg" width="220" height="220" alt="Shoaib Shaikh" />
+          <div>
+            <small>About me</small>
+            <h2>Hi, I’m Shoaib.</h2>
+            <p>
+              I’m the person who looks up one small thing and ends up reading
+              about it for hours. Lately, that curiosity has had me building
+              Squeegy, a tool to help me sort through job alerts.
+            </p>
+            {!quick && (
+              <>
+                <p>
+                  I started out writing software. Somewhere between debugging
+                  retail orders and planning weekly releases, I got curious
+                  about who decides what gets built. That question brought me to
+                  Toronto for a master’s in project management. Now I run print
+                  and shipping operations, and I’d love to bring my engineering
+                  background into a team building practical AI products.
+                </p>
+                <p>
+                  Away from the laptop, I’m usually up for football, a hike or a
+                  long conversation about a business idea. I’ll probably
+                  overplan the hike.
+                </p>
+              </>
+            )}
+          </div>
+        </section>
         <section id="work">
           <div className="row">
             <h2>
@@ -166,34 +223,7 @@ export default function Home() {
               ))}
           </div>
         </section>
-        <section id="experience">
-          <h2>Experience</h2>
-          <details>
-            <summary>The UPS Store · Operations Manager</summary>
-            <p>
-              September 2025 – Present · Toronto
-              <br />I coordinate print schedules, supplier estimates, shipping
-              escalations and staff training.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Sopra Steria · Software engineering & project coordination
-            </summary>
-            <p>
-              August 2019 – December 2023
-              <br />I built integrations for E.Leclerc and coordinated weekly
-              releases across four workstreams.
-            </p>
-          </details>
-          <details>
-            <summary>Education & credentials</summary>
-            <p>
-              Computer Science Engineering, Manipal University Jaipur · MSc
-              Project Management, Northeastern University Toronto · PMP · CSPO
-            </p>
-          </details>
-        </section>
+        <Journey />
         <section id="contact" className="row">
           <h2>Get in touch</h2>
           <a href="mailto:iamshoaibshk@gmail.com">Email ↗</a>
