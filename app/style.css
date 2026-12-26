@@ -715,26 +715,187 @@ dialog::backdrop {
   font-size: 32px;
   margin-bottom: 24px;
 }
-#interests .tiles {
-  grid-template-columns: repeat(3, 1fr);
-}
-#interests h4 {
-  margin: 0 0 8px;
-  font-size: 20px;
-  letter-spacing: -0.03em;
-}
 .profile a {
-  color: var(--ink);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 }
-@media (max-width: 900px) {
-  #interests .tiles {
-    grid-template-columns: repeat(2, 1fr);
+.profile .inlineCred {
+  display: inline-block;
+  margin: 10px 0 16px;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration-color: var(--gold);
+}
+#about {
+  border-top: none;
+}
+#interests h3 {
+  text-align: center;
+}
+.carousel {
+  isolation: isolate;
+  margin-top: 20px;
+}
+.deck {
+  display: grid;
+  grid-template-columns: min(38%, 416px);
+  justify-content: center;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+  padding: 16px 0 25px;
+}
+.deck:active {
+  cursor: grabbing;
+}
+.slide {
+  grid-area: 1/1;
+  min-width: 0;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.15, 1),
+    opacity 0.35s,
+    filter 0.35s;
+}
+.slide > div,
+.slide .card,
+.hobby {
+  height: 100%;
+  display: block;
+}
+.slide .card,
+.hobby {
+  box-shadow: 0 8px 22px #3420100d;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+}
+.front {
+  z-index: 2;
+}
+.near {
+  opacity: 0.58;
+  filter: blur(1.1px);
+  cursor: pointer;
+}
+.near:hover {
+  filter: none;
+  opacity: 0.88;
+}
+.near > div {
+  pointer-events: none;
+}
+.far {
+  opacity: 0;
+  pointer-events: none;
+}
+.hobby {
+  padding: 16px 16px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.scene {
+  width: 100%;
+  height: 152px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  overflow: hidden;
+  background-image:
+    radial-gradient(
+      circle at 50% 50%,
+      #ffffff55 0 52px,
+      transparent 53px 67px,
+      #ffffff66 68px 69px,
+      transparent 70px 94px,
+      #ffffff52 95px 96px,
+      transparent 97px
+    ),
+    linear-gradient(140deg, #fff6, transparent);
+}
+.scene span {
+  font:
+    62px/1 "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Noto Color Emoji",
+    sans-serif;
+  filter: drop-shadow(0 7px 5px #482b1720);
+  transition: transform 0.32s;
+}
+.front .scene:hover span {
+  transform: rotate(-10deg) scale(1.13);
+}
+.hobby h4 {
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin: 18px 0 4px;
+}
+.hobby p {
+  margin: 0 10px 16px;
+  max-width: 34ch;
+}
+.hobby button {
+  margin-top: auto;
+  background: none;
+  color: var(--ink);
+  padding: 4px;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  font: 14px monospace;
+  color: var(--ink);
+}
+.controls button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 22px;
+}
+.filtered {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 440px));
+  justify-content: center;
+}
+.koda {
+  background: linear-gradient(140deg, #d0b891, #b88770);
+}
+.lifestyle {
+  background: linear-gradient(140deg, #e3dbff, #aea4cd);
+}
+@media (max-width: 950px) {
+  .deck {
+    grid-template-columns: min(62%, 390px);
   }
 }
-@media (max-width: 600px) {
-  #interests .tiles {
-    grid-template-columns: 1fr;
+@media (max-width: 560px) {
+  .deck {
+    grid-template-columns: 84%;
+  }
+  .scene {
+    height: 126px;
+  }
+  .hobby p {
+    margin-inline: 0;
+  }
+  .hobby {
+    padding: 12px 12px 20px;
+  }
+  .profile p {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .scene span {
+    transition: none;
   }
 }

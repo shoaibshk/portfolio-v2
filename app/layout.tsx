@@ -1,8 +1,8 @@
 import "./style.css";
 export const metadata = {
-  title: "Shoaib Shaikh | Project & Operations Manager",
+  title: "Shoaib Shaikh | Project Coordinator & Project Manager",
   description:
-    "Toronto-based project manager with a background in software engineering, retail operations and AI automation.",
+    "Toronto-based project manager with a background in software engineering, Agile delivery and AI automation.",
   robots: { index: false, follow: false },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

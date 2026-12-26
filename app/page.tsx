@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Carousel, Interests } from "./carousel";
 import Journey from "./journey";
 import { work } from "./work";
 function Sculpture() {
@@ -32,6 +33,13 @@ function Sculpture() {
     </svg>
   );
 }
+function renderProjects(filter: string, cards: React.ReactNode[]) {
+  return filter === "All" ? (
+    <Carousel label="project">{cards}</Carousel>
+  ) : (
+    <div className="grid filtered">{cards}</div>
+  );
+}
 export default function Home() {
   const [palette, setPalette] = useState("sand");
   const [quick, setQuick] = useState(false),
@@ -60,8 +68,8 @@ export default function Home() {
             &lt;SS /&gt;
           </a>
           <a href="#about">About</a>
-          <a href="#work">Projects</a>
           <a href="#experience">Experience</a>
+          <a href="#work">Projects</a>
           <a href="#contact">Contact</a>
           <button
             onClick={() => {
@@ -107,11 +115,11 @@ export default function Home() {
             <h1>
               Shoaib{quick ? " " : <br />}Shaikh<em>_</em>
             </h1>
-            <strong>Project & Operations Manager</strong>
+            <strong>Project Coordinator & Project Manager</strong>
             <p>
               {quick
                 ? "4+ years in software engineering · 4 workstreams · Weekly releases"
-                : "I manage custom print projects from the first quote to pickup. When a deadline shifts, I’m the one figuring out what we can still deliver and how."}
+                : "I coordinate projects across technology and operations. I bring engineers and business teams together to decide what comes next, spot risks early and keep delivery on track."}
             </p>
             <div className="row">
               <a
@@ -127,17 +135,6 @@ export default function Home() {
           </div>
           {!quick && <Sculpture />}
         </div>
-        <div className="credentials">
-          <span>
-            <b>PMP</b> Project Management Professional
-          </span>
-          <span>
-            <b>CSPO</b> Certified Scrum Product Owner
-          </span>
-          <span>
-            <b>MSc</b> Project Management
-          </span>
-        </div>
         <section id="about">
           <div className="profile">
             <img
@@ -151,78 +148,50 @@ export default function Home() {
               <h2>
                 The person behind the process<em>.</em>
               </h2>
-              {quick ? (
-                <p>
-                  I manage print production and shipping operations in Toronto.
-                  My software experience includes building Java integrations and
-                  coordinating weekly releases for E.Leclerc’s retail platform.
-                </p>
-              ) : (
+              <p>
+                Hi, I’m Shoaib. I’m a project management professional with a
+                background in software engineering, operations and delivery
+                coordination. I want to lead projects that put AI to work on the
+                parts of the day that eat up a team’s time. One question I keep
+                coming back to is how to spot a project slipping before it shows
+                up in a status report.
+              </p>
+              {!quick && (
                 <>
                   <p>
-                    I like a good operational puzzle. Someone needs a banner by
-                    Friday. My first question is usually, “What time does the
-                    event start?” A Friday pickup looks fine on a schedule until
-                    you find out the doors open at nine.
+                    Over the last few years, I’ve gone from writing code for
+                    E.Leclerc’s retail platform to coordinating Agile teams
+                    across four workstreams. Somewhere along the way, I realised
+                    I genuinely enjoy solving operational puzzles and being the
+                    person who keeps things moving when complexity starts piling
+                    up.
+                  </p>
+                  <p>
+                    I grew up in Dubai, studied computer science in Jaipur and
+                    moved to Toronto for a master’s in project management with a
+                    focus on business analysis. Working while studying taught me
+                    to adapt quickly. It probably explains why I’m comfortable
+                    stepping into unfamiliar situations and figuring things out
+                    as I go.
                   </p>
                   <p>
                     At heart, I’m someone who enjoys building and improving
-                    things. If I catch myself doing the same task three times,
-                    there’s a good chance I’ll spend the evening figuring out
-                    how to avoid doing it a fourth.
-                  </p>
-                  <p>
-                    That’s how <a href="/projects/squeegy/">Squeegy</a> came
-                    about. I kept seeing the same jobs across different alerts
-                    and wanted one place to see what I’d already reviewed. I’d
-                    love to lead a team building tools like that for people who
-                    spend too much of their day keeping track of work.
+                    things. I’m naturally curious, which usually means I’ll
+                    disappear for hours researching a random topic just because
+                    I find it interesting. Sometimes that turns into a project
+                    like <a href="/projects/squeegy/">Squeegy</a>. Sometimes it
+                    just makes for a good conversation.
                   </p>
                 </>
               )}
+              <a className="inlineCred" href="#certifications">
+                PMP · CSPO · MSc Project Management
+              </a>
             </div>
           </div>
-          {!quick && (
-            <div id="interests">
-              <h3>
-                Beyond the work<em>.</em>
-              </h3>
-              <div className="tiles">
-                {[
-                  [
-                    "Football",
-                    "Give me a close game and I’ll happily spend another 90 minutes debating the substitutions.",
-                  ],
-                  [
-                    "Hiking",
-                    "The harder the trail, the better. Half the fun for me is picking the route.",
-                  ],
-                  [
-                    "Fitness",
-                    "I’m getting back into a routine. These days, the win is showing up again the following week.",
-                  ],
-                  [
-                    "Rabbit holes",
-                    "“Let me look that up” is a dangerous thing for me to say if we’re due somewhere soon.",
-                  ],
-                  [
-                    "Business ideas",
-                    "My favourite dinner conversation starts with “Someone should really make…” and ends with us working out who’d pay for it.",
-                  ],
-                  [
-                    "AI experiments",
-                    "I like giving a new tool a boring job, then seeing how much time I spend checking its work. Sometimes I’m faster.",
-                  ],
-                ].map(([name, copy]) => (
-                  <article key={name}>
-                    <h4>{name}</h4>
-                    <p>{copy}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
+          {!quick && <Interests />}
         </section>
+        <Journey />
         <section id="work">
           <div className="row">
             <h2>
@@ -244,8 +213,9 @@ export default function Home() {
               </button>
             ))}
           </div>
-          <div className="grid">
-            {work
+          {renderProjects(
+            filter,
+            work
               .filter((p) => filter === "All" || filter === p.area)
               .map((p) => (
                 <a
@@ -283,10 +253,9 @@ export default function Home() {
                   <h3>{p.title} ↗</h3>
                   <p>{p.summary}</p>
                 </a>
-              ))}
-          </div>
+              )),
+          )}
         </section>
-        <Journey />
         <section id="certifications">
           <small>Credentials</small>
           <h2>Certifications & training</h2>
