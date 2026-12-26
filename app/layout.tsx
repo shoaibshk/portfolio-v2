@@ -1,13 +1,13 @@
 import "./style.css";
 export const metadata = {
-  title: "Shoaib Shaikh | Technical project delivery",
+  title: "Shoaib Shaikh | Project & Operations Manager",
   description:
     "Toronto-based project manager with a background in software engineering, retail operations and AI automation.",
   robots: { index: false, follow: false },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html data-palette="sand" lang="en" suppressHydrationWarning>
       <body>
         <script
           dangerouslySetInnerHTML={{

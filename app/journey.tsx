@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const entries = [
   [
@@ -6,9 +6,9 @@ const entries = [
     "Present",
     "Work",
     "The UPS Store",
-    "Operations Manager",
+    "Project & Operations Manager",
     "Toronto",
-    "I plan print jobs from the first estimate to pickup. That can mean checking artwork, getting a proof approved and finding a supplier who can meet a tight deadline. I also train staff and step in when shipments get held up.",
+    "I manage print projects from the first estimate to pickup. That can mean checking artwork, getting a proof approved and finding a supplier who can meet a tight deadline. I also train staff and step in when shipments get held up.",
   ],
   [
     "Mar 2025",
@@ -66,6 +66,31 @@ const entries = [
   ],
 ];
 export default function Journey() {
+  const marks = ["UPS", "NEU", "Staples", "NEU", "Sopra", "CarDekho", "MUJ"];
+  const road = useRef<HTMLOListElement>(null);
+  const [focus, setFocus] = useState(0);
+  useEffect(() => {
+    const rows = Array.from(road.current!.children);
+    let frame = 0;
+    function update() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const distances = rows.map((row) => {
+          const rect = row.getBoundingClientRect();
+          return Math.abs(rect.top + rect.height / 2 - innerHeight * 0.46);
+        });
+        setFocus(distances.indexOf(Math.min(...distances)));
+      });
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState(0);
   const [start, end, kind, place, role, city, description] = entries[active];
@@ -74,9 +99,9 @@ export default function Journey() {
       <small>2015 — Present</small>
       <h2>Work & education</h2>
       <p>Choose a stop on the timeline to see what I worked on.</p>
-      <ol className="road">
+      <ol ref={road} className="road">
         {entries.map(([from, to, type, name, title], i) => (
-          <li key={from}>
+          <li key={from} className={i === focus ? "current" : ""}>
             <button
               aria-haspopup="dialog"
               onClick={() => {
@@ -88,9 +113,13 @@ export default function Journey() {
                 {from} – {to}
               </span>
               <span className="stop">
+                <img alt="" src={"/marks/" + marks[i] + ".webp"} />
                 <small>{type}</small>
                 <b>{name}</b>
                 {title}
+                <span className="snippet">
+                  <span>{entries[i][6].split(". ")[0]}.</span>
+                </span>
               </span>
               <span aria-hidden="true">↗</span>
             </button>
@@ -120,6 +149,7 @@ export default function Journey() {
           <p>
             {start} – {end}
           </p>
+          {active === 0 && <p>Official title · Operations Manager</p>}
           <p>{description}</p>
           {place === "Sopra Steria" && (
             <a href="/projects/isocel/">Explore ISOCEL ↗</a>

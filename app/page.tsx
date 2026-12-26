@@ -33,7 +33,7 @@ function Sculpture() {
   );
 }
 export default function Home() {
-  const [palette, setPalette] = useState("emerald");
+  const [palette, setPalette] = useState("sand");
   const [quick, setQuick] = useState(false),
     [dark, setDark] = useState(false),
     [filter, setFilter] = useState("All");
@@ -41,7 +41,7 @@ export default function Home() {
     const selected = new URLSearchParams(location.search).get("area");
     if (selected && work.some((item) => item.area === selected))
       setFilter(selected);
-    setPalette(document.documentElement.dataset.palette || "emerald");
+    setPalette(document.documentElement.dataset.palette || "sand");
     setDark(document.documentElement.dataset.theme === "dark");
   }, []);
   function toggle() {
@@ -107,7 +107,7 @@ export default function Home() {
             <h1>
               Shoaib{quick ? " " : <br />}Shaikh<em>_</em>
             </h1>
-            <strong>Technical project delivery & AI automation</strong>
+            <strong>Project & Operations Manager</strong>
             <p>
               {quick
                 ? "4+ years in software engineering · 4 workstreams · Weekly releases"
@@ -154,14 +154,10 @@ export default function Home() {
                   I started out writing software. Somewhere between debugging
                   retail orders and planning weekly releases, I got curious
                   about who decides what gets built. That question brought me to
-                  Toronto for a master’s in project management. Now I run print
-                  and shipping operations, and I’d love to bring my engineering
-                  background into a team building practical AI products.
-                </p>
-                <p>
-                  Away from the laptop, I’m usually up for football, a hike or a
-                  long conversation about a business idea. I’ll probably
-                  overplan the hike.
+                  Toronto for a master’s in project management. Now I manage
+                  print projects and shipping operations, and I’d love to bring
+                  my engineering background into a team building practical AI
+                  products.
                 </p>
               </>
             )}
@@ -172,7 +168,7 @@ export default function Home() {
             <h2>
               Selected work<em>.</em>
             </h2>
-            {["All", ...work.map((p) => p.area)].map((a) => (
+            {["All", ...new Set(work.map((p) => p.area))].map((a) => (
               <button
                 key={a}
                 aria-pressed={a === filter}
@@ -204,10 +200,17 @@ export default function Home() {
                           squeegy: ["Shortlisted", "Ready", "Applied"],
                           quickplate: ["Report issue", "In review", "Decision"],
                           isocel: ["Orders", "Inventory", "Delivery"],
+                          koda: ["Calendar", "Milestones", "Events"],
+                          lifestyle: ["Goals", "Choices", "Routine"],
                           print: ["Estimate", "Proof", "Pickup"],
                         }[
                           p.slug as
-                            "squeegy" | "quickplate" | "isocel" | "print"
+                            | "squeegy"
+                            | "quickplate"
+                            | "isocel"
+                            | "print"
+                            | "koda"
+                            | "lifestyle"
                         ].map((v, i) => (
                           <span key={v}>
                             0{i + 1}　{v}
@@ -224,6 +227,62 @@ export default function Home() {
           </div>
         </section>
         <Journey />
+        <section id="certifications">
+          <small>Credentials</small>
+          <h2>Certifications & training</h2>
+          <div className="tiles">
+            {[
+              ["PMP", "Project Management Professional"],
+              ["CSPO", "Certified Scrum Product Owner"],
+              ["SFC", "Scrum Fundamentals Certified"],
+              ["Risk", "Principles in Risk Management"],
+              ["Quality", "Principles in Quality Management"],
+            ].map(([badge, name]) => (
+              <div className="badge" key={badge}>
+                <img src={"/marks/" + badge + ".webp"} alt="" />
+                <b>{name}</b>
+              </div>
+            ))}
+          </div>
+        </section>
+        {!quick && (
+          <section id="interests">
+            <small>Outside the office</small>
+            <h2>
+              Beyond the work<em>.</em>
+            </h2>
+            <div className="tiles">
+              {[
+                [
+                  "Football",
+                  "I’m happy on the pitch or watching a match. Either way, I’ll have opinions about the tactics.",
+                ],
+                [
+                  "Hiking",
+                  "I like a trail that makes me work for the view. I’ll probably overplan the hike.",
+                ],
+                [
+                  "TEDx Jaipur",
+                  "At Manipal University Jaipur, I led a team of 15 volunteers behind the scenes at our TEDx event.",
+                ],
+                [
+                  "AI experiments",
+                  "I like trying new tools on small annoyances, like seeing the same job in three different alerts.",
+                ],
+                [
+                  "Business ideas",
+                  "I’m always up for a long conversation about whether a little everyday frustration could become a business.",
+                ],
+              ].map(([name, copy], i) => (
+                <article key={name}>
+                  <small>0{i + 1} /</small>
+                  <h3>{name}</h3>
+                  <p>{copy}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
         <section id="contact" className="row">
           <h2>Get in touch</h2>
           <a href="mailto:iamshoaibshk@gmail.com">Email ↗</a>

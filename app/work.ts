@@ -55,4 +55,33 @@ export const work = [
       "Job tickets record the approved specifications, giving staff a reference when checking finished work against the order.",
     tools: "Excel · Adobe Acrobat · Production scheduling",
   },
+
+  {
+    slug: "koda",
+    title: "Koda Vida Community Club",
+    area: "Operations",
+    context: "Northeastern · Capstone",
+    summary: "Planning a calendar of more than 50 community events.",
+    problem:
+      "With dozens of events on the calendar, the team needed a way to see which deadlines were approaching across the whole programme.",
+    approach:
+      "For my master’s capstone, I built schedules in Microsoft Project and tracked milestones and risks across events.",
+    outcome:
+      "A shared dashboard gave the team a way to review upcoming milestones together during status updates.",
+    tools: "Microsoft Project · Scheduling · Risk management",
+  },
+  {
+    slug: "lifestyle",
+    title: "Lifestyle App",
+    area: "Product",
+    context: "Independent concept",
+    summary: "Exploring how a personal goal could fit into an ordinary day.",
+    problem:
+      "It’s easy to pick a goal. It’s harder to decide what to do about it on a busy Tuesday.",
+    approach:
+      "I wrote a product concept and charter around a simple question. How could an app suggest a daily routine while leaving the person in charge of it?",
+    outcome:
+      "The next step is to interview people about how they plan their days and where their routines break down.",
+    tools: "Product discovery · Project charter",
+  },
 ];
