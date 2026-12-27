@@ -5,37 +5,77 @@ import styles from "./mascot.module.css";
 
 const storageKey = "portfolio-mascot-hidden";
 export default function Mascot() {
-  const [host, setHost] = useState<HTMLElement | null>(null);
+  const [ready, setReady] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [wave, setWave] = useState(false);
+  const walker = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     try { setHidden(localStorage.getItem(storageKey) === "true"); } catch {}
-    const slots = Array.from(document.querySelectorAll<HTMLElement>("[data-mascot-spot]"));
-    let frame = 0;
-    function position() {
-      frame = 0;
-      // Do not relocate a keyboard user's focused control.
-      if (document.activeElement?.closest("[data-mascot]")) return;
-      const nearest = slots.reduce<HTMLElement | null>((best, slot) => {
-        const distance = (el: HTMLElement) => Math.abs(el.getBoundingClientRect().top + 70 - innerHeight * .65);
-        return !best || distance(slot) < distance(best) ? slot : best;
-      }, null);
-      setHost(nearest);
-    }
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(position); };
-    position();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    const observer = new ResizeObserver(schedule);
-    slots.forEach(slot => observer.observe(slot));
-    return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      observer.disconnect(); cancelAnimationFrame(frame);
-      if (timer.current) clearTimeout(timer.current);
-    };
+    setReady(true);
   }, []);
+  useEffect(() => {
+    if (!ready) return;
+    const el = walker.current;
+    if (!el) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0, x = 12, target = 12, last = 0;
+    function measure() {
+      const width = window.visualViewport?.width || innerWidth;
+      const range = Math.max(0, width - el!.offsetWidth - 24);
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      target = 12 + range * Math.max(0, Math.min(1, scrollY / maxScroll));
+      x = Math.max(12, Math.min(x, 12 + range));
+      if (reduce.matches || hidden) {
+        x = 12 + range;
+        el!.style.transform = `translate3d(${x}px,0,0)`;
+        el!.dataset.walking = "false";
+        cancelAnimationFrame(frame); frame = 0;
+        return;
+      }
+      if (!frame && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(step); }
+    }
+    function step(now: number) {
+      frame = 0;
+      if (document.hidden || el!.querySelector(":focus-visible")) {
+        el!.dataset.walking = "false";
+        return;
+      }
+      const dt = Math.min(40, now - last); last = now;
+      const delta = target - x;
+      const moving = Math.abs(delta) > .8;
+      el!.dataset.walking = String(moving);
+      if (moving) {
+        el!.dataset.direction = delta < 0 ? "left" : "right";
+        x += Math.sign(delta) * Math.min(Math.abs(delta), dt * .65);
+      } else x = target;
+      el!.style.transform = `translate3d(${x}px,0,0)`;
+      if (moving) frame = requestAnimationFrame(step);
+    }
+    const visibility = () => {
+      if (document.hidden) { cancelAnimationFrame(frame); frame = 0; el.dataset.walking = "false"; }
+      else measure();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+    document.addEventListener("visibilitychange", visibility);
+    el.addEventListener("focusout", measure);
+    reduce.addEventListener("change", measure);
+    return () => {
+      cancelAnimationFrame(frame); observer.disconnect();
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+      document.removeEventListener("visibilitychange", visibility);
+      el.removeEventListener("focusout", measure);
+      reduce.removeEventListener("change", measure);
+    };
+  }, [ready, hidden]);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   function toggle() {
     const next = !hidden;
     setHidden(next);
@@ -46,18 +86,19 @@ export default function Mascot() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setWave(false), 1500);
   }
-  if (!host) return null;
+  if (!ready) return null;
   return createPortal(
-    <div className={styles.companion} data-mascot data-hidden={hidden}>
+    <div className={styles.dock} data-mascot-dock>
+    <div ref={walker} className={styles.companion} data-mascot data-hidden={hidden} data-walking="false" data-direction="right">
       {!hidden && <button type="button" className={`${styles.character} ${wave ? styles.greeting : ""}`} onClick={greet} aria-label="Say hello to the mascot" title="Say hello">
         <svg viewBox="0 0 160 190" aria-hidden="true" focusable="false">
           <g className={styles.figure} fill="#090909">
             <g className={styles.legs}>
-              <path d="M57 131 Q49 148 48 168 Q37 171 38 181 Q39 187 62 184 Q69 182 66 170 L78 141Z" />
-              <path d="M84 138 L88 171 Q85 182 94 185 L119 185 Q128 179 115 172 L107 133Z" />
+              <path className={styles.leftLeg} d="M57 131 Q49 148 48 168 Q37 171 38 181 Q39 187 62 184 Q69 182 66 170 L78 141Z" />
+              <path className={styles.rightLeg} d="M84 138 L88 171 Q85 182 94 185 L119 185 Q128 179 115 172 L107 133Z" />
             </g>
             <path d="M61 86 Q43 91 43 114 L49 145 Q77 156 110 143 L114 107 Q109 89 95 86Z" />
-            <path d="M104 96 Q132 106 132 125 Q130 137 115 139 Q107 139 107 131 Q107 125 118 124 L100 111Z" />
+            <path className={styles.backArm} d="M104 96 Q132 106 132 125 Q130 137 115 139 Q107 139 107 131 Q107 125 118 124 L100 111Z" />
             <g className={styles.arm}>
               <path d="M54 97 Q41 91 31 76 L23 63 Q17 58 12 63 Q7 68 13 76 L29 102 Q39 114 53 112Z" />
               <path d="M24 70 Q13 72 9 62 L4 48 Q3 43 7 42 Q11 41 14 53 L12 34 Q12 29 17 30 Q21 30 21 49 L24 32 Q26 28 30 31 L29 51 Q36 39 40 44 Q43 47 35 58 Q34 67 24 70Z" />
@@ -80,6 +121,6 @@ export default function Mascot() {
         </svg>
       </button>}
       <button type="button" className={styles.toggle} onClick={toggle} aria-label={hidden ? "Show mascot" : "Hide mascot"}>{hidden ? "Show companion" : "Hide companion"}</button>
-    </div>, host, host.id
+    </div></div>, document.body
   );
 }
