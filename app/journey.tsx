@@ -124,7 +124,7 @@ const entries = [
 ] as const;
 const month = (v: string) =>
   Number(v.slice(0, 4)) * 12 + Number(v.slice(5)) - 1;
-const origin = month("2015-06");
+const origin = month("2015-01");
 const labels = [
   "The UPS Store",
   "Tutor · NEU",
@@ -150,22 +150,38 @@ export default function Journey() {
   const road = useRef<HTMLOListElement>(null);
   const [focus, setFocus] = useState(0);
   useEffect(() => {
-    const rows = Array.from(road.current!.children);
+    const rows = Array.from(
+      road.current!.querySelectorAll<HTMLElement>(":scope > li"),
+    );
     let frame = 0;
     function update() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        const target = innerHeight * 0.52;
         const distances = rows.map((row) => {
-          const rect = row.getBoundingClientRect();
-          return Math.abs(rect.top + rect.height / 2 - innerHeight * 0.46);
+          const r = row.getBoundingClientRect();
+          return Math.max(
+            0,
+            Math.abs((r.top + r.bottom) / 2 - target) -
+              Math.max(0, (r.height - 240) / 2),
+          );
         });
+        rows.forEach((row, i) =>
+          row.style.setProperty(
+            "--distance",
+            String(Math.min(1, distances[i] / (innerHeight * 0.52))),
+          ),
+        );
         setFocus(distances.indexOf(Math.min(...distances)));
       });
     }
+    const resize = new ResizeObserver(update);
+    resize.observe(road.current!);
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
+      resize.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
@@ -195,137 +211,174 @@ export default function Journey() {
         }
       });
   }
+  const range = now + 1 - origin;
+  const lanes = [1, 2, 0, 1, 0, 0, 1];
+  const years = Array.from(
+    { length: Math.floor(now / 12) - 2015 + 1 },
+    (_, i) => 2015 + i,
+  ).filter((y) => now - y * 12 >= 7);
   return (
-    <section id="experience">
+    <section className="career">
       <small>2015 — Present</small>
       <h2>Work &amp; education</h2>
-      <p>Choose a date range to explore a role or degree.</p>
-      <div className="periods" role="group" aria-label="Work and study dates">
-        <div className="years">
-          <span>Jun 2015</span>
-          <span>2019</span>
-          <span>2023</span>
-          <span>Now</span>
-        </div>
-        {entries.map(
-          (
-            [from, to, kind, place, role, city, summary, points, start, end],
-            i,
-          ) => {
-            const span = (end ? month(end) : now) - month(start) + 1;
-            return (
-              <button
-                key={from}
-                onClick={() => expand(i)}
-                aria-label={
-                  place +
-                  " " +
-                  role +
-                  ", " +
-                  from +
-                  " to " +
-                  to +
-                  ", " +
-                  duration(span)
-                }
-                aria-expanded={active === i}
-                aria-controls={"bio-" + i}
+      <p>
+        Each bar spans the months I spent in a role or degree. Select a bar to
+        jump to the details.
+      </p>
+      <div className="careerFlow">
+        <div
+          className="calendarRail"
+          role="group"
+          aria-label="Career timeline, newest first"
+        >
+          <div className="axis">
+            <span className="today">Now</span>
+            {years.map((year) => (
+              <span
+                className="tick"
+                key={year}
+                style={{ top: (100 * (now + 1 - year * 12)) / range + "%" }}
               >
-                <span>{labels[i]}</span>
-                <span className="track">
-                  <span
-                    style={{
-                      left:
-                        (100 * (month(start) - origin)) / (now - origin + 1) +
-                        "%",
-                      width: (100 * span) / (now - origin + 1) + "%",
-                    }}
-                  />
-                </span>
-                <span>{duration(span)}</span>
-              </button>
-            );
-          },
-        )}
-      </div>
-      <ol
-        ref={road}
-        className="road"
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && active !== null) {
-            road.current?.children[active].querySelector("button")?.focus();
-            setActive(null);
-          }
-        }}
-      >
-        {entries.map(
-          (
-            [from, to, type, name, title, city, summary, points, start, end],
-            i,
-          ) => {
-            const open = active === i;
-            return (
-              <li
-                key={from}
-                className={
-                  open ? "current expanded" : i === focus ? "current" : ""
-                }
-              >
+                {year}
+              </span>
+            ))}
+            {entries.map(([from, to, , place, role, , , , start, end], i) => {
+              const last = end ? month(end) : now;
+              const span = last - month(start) + 1;
+              return (
                 <button
-                  aria-expanded={open}
+                  type="button"
+                  key={from}
+                  className={"rangeBar hue" + i + (i === focus ? " lit" : "")}
+                  aria-label={
+                    place +
+                    " " +
+                    role +
+                    ", " +
+                    from +
+                    " to " +
+                    to +
+                    ", " +
+                    duration(span)
+                  }
                   aria-controls={"bio-" + i}
+                  aria-expanded={active === i}
+                  title={place + " · " + from + " – " + to}
+                  style={{
+                    top: (100 * (now - last)) / range + "%",
+                    height: (100 * span) / range + "%",
+                    left: lanes[i] * 33.333 + "%",
+                  }}
                   onClick={() => expand(i)}
                 >
-                  <span className="stamp" aria-hidden="true">
-                    {from.slice(-4)}
-                    <img
-                      loading="lazy"
-                      decoding="async"
-                      alt=""
-                      src={"/marks/" + marks[i] + ".webp"}
-                    />
-                  </span>
-                  <span className="stop">
-                    <small>
-                      {from} – {to} ·{" "}
-                      <span style={{ whiteSpace: "nowrap" }}>
-                        {duration((end ? month(end) : now) - month(start) + 1)}
-                      </span>
-                    </small>
-                    <b>{name}</b>
-                    <span className="role">{title}</span>
-                    <span className="brief">{summary}</span>
-                    <span className="reveal">
-                      {open
-                        ? "Hide details −"
-                        : type === "Education"
-                          ? "View education +"
-                          : "View experience +"}
-                    </span>
+                  <span>
+                    {i === 0
+                      ? "UPS"
+                      : i === 3
+                        ? "MSc"
+                        : span >= 14
+                          ? labels[i]
+                          : ""}
                   </span>
                 </button>
-                <div className="bio" id={"bio-" + i} hidden={!open}>
-                  <small>
-                    {type} · {city}
-                    {i === 0 ? " · Official title: Operations Manager" : ""}
-                  </small>
-                  <ul>
-                    {points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                  {projects[i] && (
-                    <a href={"/projects/" + projects[i] + "/"}>
-                      Explore{" "}
-                      {["print operations", "", "", "Koda Vida", "ISOCEL"][i]} →
-                    </a>
-                  )}
-                </div>
-              </li>
-            );
-          },
-        )}
-      </ol>
+              );
+            })}
+          </div>
+          <div className={"railCaption hue" + focus}>
+            <b>{labels[focus]}</b>
+            <span>
+              {duration(
+                (entries[focus][9] ? month(entries[focus][9]) : now) -
+                  month(entries[focus][8]) +
+                  1,
+              )}
+            </span>
+          </div>
+        </div>
+        <ol
+          ref={road}
+          className="road"
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && active !== null) {
+              road.current?.children[active].querySelector("button")?.focus();
+              setActive(null);
+            }
+          }}
+        >
+          {entries.map(
+            (
+              [from, to, type, name, title, city, summary, points, start, end],
+              i,
+            ) => {
+              const open = active === i;
+              return (
+                <li
+                  key={from}
+                  className={
+                    "hue" +
+                    i +
+                    (i === focus ? " current" : "") +
+                    (open ? " expanded" : "")
+                  }
+                >
+                  <button
+                    aria-expanded={open}
+                    aria-controls={"bio-" + i}
+                    onClick={() => expand(i)}
+                  >
+                    <span className="stamp" aria-hidden="true">
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        alt=""
+                        src={"/marks/" + marks[i] + ".webp"}
+                      />
+                    </span>
+                    <span className="stop">
+                      <small>
+                        {from} – {to} ·{" "}
+                        <span style={{ whiteSpace: "nowrap" }}>
+                          {duration(
+                            (end ? month(end) : now) - month(start) + 1,
+                          )}
+                        </span>
+                      </small>
+                      <b>{name}</b>
+                      <span className="role">{title}</span>
+                      <span className="brief">{summary}</span>
+                      <span className="reveal">
+                        {open
+                          ? "Hide details −"
+                          : type === "Education"
+                            ? "View education +"
+                            : "View experience +"}
+                      </span>
+                    </span>
+                  </button>
+                  <div className="bio" id={"bio-" + i} hidden={!open}>
+                    <small>
+                      {type} · {city}
+                      {i === 0 ? " · Official title: Operations Manager" : ""}
+                    </small>
+                    <ul>
+                      {points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                    {projects[i] && (
+                      <a href={"/projects/" + projects[i] + "/"}>
+                        Explore{" "}
+                        {["print operations", "", "", "Koda Vida", "ISOCEL"][i]}{" "}
+                        →
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            },
+          )}
+        </ol>
+      </div>
     </section>
   );
 }

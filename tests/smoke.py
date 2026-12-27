@@ -1,5 +1,5 @@
 """Run after npm run build with a local server serving out/ at port 8033."""
-import os
+import os, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -12,7 +12,9 @@ with sync_playwright() as pw:
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(url, wait_until='networkidle')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        expect(page.locator('.card')).to_have_count(6)
+        expect(page.locator('.card')).to_have_count(0)
+        expect(page.locator('.road')).to_have_count(0)
+        expect(page.locator('.badge')).to_have_count(0)
         assert page.locator('#about .profile img').count() == 1
         interests = page.locator('#interests')
         projects = page.locator('#work')
@@ -33,9 +35,11 @@ with sync_playwright() as pw:
             expect(interests.locator('dialog')).to_be_visible()
             if name=='Reading':
                 expect(interests.locator('li')).to_have_count(3)
-                if os.getenv('CAPTURE'): page.screenshot(path=f'../journal/v10/books-{width}.png')
+                if os.getenv('CAPTURE'): page.screenshot(path=f'../journal/v11/books-{width}.png')
             page.keyboard.press('Escape')
         interests.get_by_role('button',name='Previous interest').click()
+        page.locator('nav a[href="#work"]').click()
+        expect(page.locator('.card')).to_have_count(6)
         for region in (projects, interests):
             region.locator('.deck').evaluate("el=>el.scrollIntoView({block:'center'})")
             box=region.locator('.front').bounding_box()
@@ -54,16 +58,20 @@ with sync_playwright() as pw:
             expect(projects.locator('.card')).to_have_count(count)
         if os.getenv('CAPTURE'):
             page.add_style_tag(content='header{visibility:hidden}')
-            projects.screenshot(path=f'../journal/v10/projects-{width}.png')
+            projects.screenshot(path=f'../journal/v11/projects-{width}.png')
             page.add_style_tag(content='header{visibility:visible}')
         picker = page.get_by_label('Colour theme')
         expect(picker).to_have_value('sand')
+        page.locator('#certifications').evaluate("el=>el.scrollIntoView()")
+        expect(page.locator('.badge')).to_have_count(5)
+        page.locator('nav a[href="#experience"]').click()
+        expect(page.locator('.road button')).to_have_count(7)
         for el in page.locator('img:not(.scene img)').all():
             el.scroll_into_view_if_needed()
             el.evaluate('img=>img.decode()')
         for i in (0,4,1):
             page.locator('.road > li').nth(i).evaluate('el=>el.scrollIntoView({block:"center"})')
-            expect(page.locator('.road > li').nth(i)).to_have_class('current')
+            expect(page.locator('.road > li').nth(i)).to_have_class(re.compile('current'))
         for value in ['navy', 'sand', 'pearl', 'olive', 'dark', 'emerald']:
             picker.select_option(value)
             expect(picker).to_have_value(value)
@@ -83,33 +91,33 @@ with sync_playwright() as pw:
             assert detail.locator('li').count()>=4
             if 'Sopra Steria' in stop.inner_text() and os.getenv('CAPTURE'):
                 page.wait_for_timeout(750)
-                page.locator('.expanded').screenshot(path=f'../journal/v10/sopra-{width}.png')
+                page.locator('.expanded').screenshot(path=f'../journal/v11/sopra-{width}.png')
             if 'CarDekho' in stop.inner_text():
                 expect(stop).to_contain_text('Jun 2019')
             page.keyboard.press('Escape')
             expect(stop).to_have_attribute('aria-expanded','false')
         expect(page.locator('h1')).to_contain_text('Shaikh, PMP, CSPO')
-        expect(page.locator('.periods button')).to_have_count(7)
-        expect(page.locator('.periods button').last).to_contain_text('4 yrs')
-        page.locator('.periods button').last.click()
+        expect(page.locator('.rangeBar')).to_have_count(7)
+        assert '4 yrs' in page.locator('.rangeBar').last.get_attribute('aria-label')
+        page.locator('.rangeBar').last.click()
         expect(page.locator('#bio-6')).to_be_visible()
         page.keyboard.press('Escape')
         page.wait_for_timeout(800)
         if os.getenv('CAPTURE'):
             page.add_style_tag(content="header{visibility:hidden}")
             for section in ['certifications','interests']:
-                page.locator('#'+section).screenshot(path=f'../journal/v10/{section}-{width}.png')
+                page.locator('#'+section).screenshot(path=f'../journal/v11/{section}-{width}.png')
             page.mouse.move(0,0)
             page.evaluate('document.activeElement.blur()')
             page.locator('.road > li').nth(3).evaluate('el=>el.scrollIntoView({block:"center"})')
             page.wait_for_timeout(550)
-            page.locator(".periods").screenshot(path=f"../journal/v10/periods-{width}.png")
-            page.locator('#experience').screenshot(path=f'../journal/v10/10-road-{width}.png')
-            page.locator('#about').screenshot(path=f'../journal/v10/11-about-{width}.png')
+
+            page.screenshot(path=f'../journal/v11/10-road-{width}.png')
+            page.locator('#about').screenshot(path=f'../journal/v11/11-about-{width}.png')
             page.add_style_tag(content="header{visibility:visible}")
         page.evaluate('scrollTo(0,0)')
         if os.getenv('CAPTURE'):
-            page.screenshot(path=f'../journal/v10/12-home-{width}.png')
+            page.screenshot(path=f'../journal/v11/12-home-{width}.png')
         page.get_by_role('button', name='Dark mode').click()
         page.reload(wait_until='networkidle')
         expect(page.locator('html')).to_have_attribute('data-theme','dark')
@@ -118,12 +126,13 @@ with sync_playwright() as pw:
         with page.expect_download() as download:
             page.get_by_text('Résumé ↓').click()
         assert Path(download.value.path()).read_bytes().startswith(b'%PDF')
+        page.locator('nav a[href="#work"]').click()
         page.get_by_role('button', name='Engineering', exact=True).click()
         expect(page.locator('.card')).to_have_count(1)
         page.locator('.card').click()
         expect(page.locator('h1')).to_have_text('ISOCEL')
         if os.getenv('CAPTURE') and width == 1440:
-            page.screenshot(path='../journal/v10/13-isocel.png')
+            page.screenshot(path='../journal/v11/13-isocel.png')
         page.go_back(wait_until='networkidle')
         expect(page.locator('.card')).to_have_count(1)
         for slug in ('squeegy','quickplate','print','isocel','koda','lifestyle'):

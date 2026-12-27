@@ -1,8 +1,19 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Carousel, Interests } from "./carousel";
-import Journey from "./journey";
-import { work } from "./work";
+import dynamic from "next/dynamic";
+import Deferred from "./deferred";
+const Journey = dynamic(() => import("./journey"), {
+  loading: () => <div className="reserve" />,
+});
+const Interests = dynamic(() => import("./carousel").then((m) => m.Interests), {
+  loading: () => <div className="reserve" />,
+});
+const Projects = dynamic(() => import("./projects-list"), {
+  loading: () => <div className="reserve" />,
+});
+const Credentials = dynamic(() => import("./credentials"), {
+  loading: () => <div className="reserve" />,
+});
 function Sculpture() {
   return (
     <svg viewBox="0 0 550 370" aria-hidden="true">
@@ -33,22 +44,13 @@ function Sculpture() {
     </svg>
   );
 }
-function renderProjects(filter: string, cards: React.ReactNode[]) {
-  return filter === "All" ? (
-    <Carousel label="project">{cards}</Carousel>
-  ) : (
-    <div className="grid filtered">{cards}</div>
-  );
-}
 export default function Home() {
   const [palette, setPalette] = useState("sand");
   const [quick, setQuick] = useState(false),
     [dark, setDark] = useState(false),
-    [filter, setFilter] = useState("All");
+    [filtered, setFiltered] = useState(false);
   useEffect(() => {
-    const selected = new URLSearchParams(location.search).get("area");
-    if (selected && work.some((item) => item.area === selected))
-      setFilter(selected);
+    setFiltered(new URLSearchParams(location.search).has("area"));
     setPalette(document.documentElement.dataset.palette || "sand");
     setDark(document.documentElement.dataset.theme === "dark");
   }, []);
@@ -192,96 +194,21 @@ export default function Home() {
               </a>
             </div>
           </div>
-          {!quick && <Interests />}
-        </section>
-        <Journey />
-        <section id="work">
-          <div className="row">
-            <h2>
-              Selected work<em>.</em>
-            </h2>
-            {["All", ...new Set(work.map((p) => p.area))].map((a) => (
-              <button
-                key={a}
-                aria-pressed={a === filter}
-                onClick={() => {
-                  setFilter(a);
-                  const url = new URL(location.href);
-                  if (a === "All") url.searchParams.delete("area");
-                  else url.searchParams.set("area", a);
-                  history.replaceState(history.state, "", url);
-                }}
-              >
-                {a}
-              </button>
-            ))}
-          </div>
-          {renderProjects(
-            filter,
-            work
-              .filter((p) => filter === "All" || filter === p.area)
-              .map((p) => (
-                <a
-                  className="card"
-                  href={"/projects/" + p.slug + "/"}
-                  key={p.slug}
-                >
-                  {!quick && (
-                    <div className={"art " + p.slug} aria-hidden="true">
-                      <div>
-                        {{
-                          squeegy: ["Shortlisted", "Ready", "Applied"],
-                          quickplate: ["Report issue", "In review", "Decision"],
-                          isocel: ["Orders", "Inventory", "Delivery"],
-                          koda: ["Calendar", "Milestones", "Events"],
-                          lifestyle: ["Goals", "Choices", "Routine"],
-                          print: ["Estimate", "Proof", "Pickup"],
-                        }[
-                          p.slug as
-                            | "squeegy"
-                            | "quickplate"
-                            | "isocel"
-                            | "print"
-                            | "koda"
-                            | "lifestyle"
-                        ].map((v, i) => (
-                          <span key={v}>
-                            0{i + 1}　{v}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <small>{p.context}</small>
-                  <h3>{p.title} ↗</h3>
-                  <p>{p.summary}</p>
-                </a>
-              )),
+          {!quick && (
+            <Deferred id="interests">
+              <Interests />
+            </Deferred>
           )}
         </section>
-        <section id="certifications">
-          <small>Credentials</small>
-          <h2>Certifications & training</h2>
-          <div className="tiles">
-            {[
-              ["PMP", "Project Management Professional"],
-              ["CSPO", "Certified Scrum Product Owner"],
-              ["SFC", "Scrum Fundamentals Certified"],
-              ["Risk", "Principles in Risk Management"],
-              ["Quality", "Principles in Quality Management"],
-            ].map(([badge, name]) => (
-              <div className="badge" key={badge}>
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={"/marks/" + badge + ".webp"}
-                  alt=""
-                />
-                <b>{name}</b>
-              </div>
-            ))}
-          </div>
-        </section>
+        <Deferred id="experience">
+          <Journey />
+        </Deferred>
+        <Deferred id="work" immediate={filtered}>
+          <Projects quick={quick} />
+        </Deferred>
+        <Deferred id="certifications">
+          <Credentials />
+        </Deferred>
         <section id="contact" className="row">
           <h2>Get in touch</h2>
           <a href="mailto:iamshoaibshk@gmail.com">Email ↗</a>

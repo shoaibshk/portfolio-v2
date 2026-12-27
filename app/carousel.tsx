@@ -238,7 +238,7 @@ export function Interests() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [topic, setTopic] = useState("Reading");
   return (
-    <div id="interests">
+    <div className="interest-content">
       <h3>
         Beyond the work<em>.</em>
       </h3>
