@@ -1,3 +1,4 @@
+import { Content } from "./content";
 import "./style.css";
 export const metadata = {
   title: "Shoaib Shaikh | Project Coordinator & Project Manager",
@@ -15,7 +16,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               "try{const p=localStorage.getItem('palette');if(p)document.documentElement.dataset.palette=p;if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}",
           }}
         />
-        {children}
+        <Content>{children}</Content>
       </body>
     </html>
   );

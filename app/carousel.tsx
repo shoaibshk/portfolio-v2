@@ -1,3 +1,4 @@
+import { useCopy } from "./content";
 import { useEffect, Children, useRef, useState, type ReactNode } from "react";
 
 export function Carousel({
@@ -170,7 +171,7 @@ function Scene({ name, color }: { name: string; color: string }) {
   );
 }
 
-const hobbies = [
+export const hobbies = [
   [
     "football",
     "Football",
@@ -235,6 +236,7 @@ const books = [
   ],
 ];
 export function Interests() {
+  const copy = useCopy();
   const dialog = useRef<HTMLDialogElement>(null);
   const [topic, setTopic] = useState("Reading");
   return (
@@ -247,7 +249,7 @@ export function Interests() {
           <article className="hobby" key={title}>
             <Scene name={name} color={color} />
             <h4>{title}</h4>
-            <p>{description}</p>
+            <p>{copy["hobby" + name] || description}</p>
             {link && (
               <button
                 aria-haspopup="dialog"
@@ -280,12 +282,29 @@ export function Interests() {
           <small>{topic}</small>
           <h2 id="list-title">
             {topic === "Reading"
-              ? "Three books to explore"
+              ? "Reading recommendations"
               : topic === "Hiking"
                 ? "Completed trails"
                 : "Current playlist"}
           </h2>
-          {topic === "Reading" ? (
+          {copy[topic] ? (
+            <>
+              <p>
+                {topic === "Hiking"
+                  ? copy[topic].split("\n").filter(Boolean).length +
+                    " trails completed"
+                  : ""}
+              </p>
+              <ol>
+                {copy[topic]
+                  .split("\n")
+                  .filter(Boolean)
+                  .map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+              </ol>
+            </>
+          ) : topic === "Reading" ? (
             <>
               <p>Sample reading list</p>
               <ol>

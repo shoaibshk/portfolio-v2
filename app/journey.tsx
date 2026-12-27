@@ -1,6 +1,7 @@
+import { useCopy } from "./content";
 import { useEffect, useRef, useState } from "react";
 
-const entries = [
+export const entries = [
   [
     "Sep 2025",
     "Present",
@@ -146,6 +147,7 @@ function duration(n: number) {
     .join(" ");
 }
 export default function Journey() {
+  const copy = useCopy();
   const marks = ["UPS", "NEU", "Staples", "NEU", "Sopra", "CarDekho", "MUJ"];
   const road = useRef<HTMLOListElement>(null);
   const [focus, setFocus] = useState(0);
@@ -344,8 +346,10 @@ export default function Journey() {
                         </span>
                       </small>
                       <b>{name}</b>
-                      <span className="role">{title}</span>
-                      <span className="brief">{summary}</span>
+                      <span className="role">{copy["role" + i] || title}</span>
+                      <span className="brief">
+                        {copy["summary" + i] || summary}
+                      </span>
                       <span className="reveal">
                         {open
                           ? "Hide details −"
@@ -361,8 +365,10 @@ export default function Journey() {
                       {i === 0 ? " · Official title: Operations Manager" : ""}
                     </small>
                     <ul>
-                      {points.map((point) => (
-                        <li key={point}>{point}</li>
+                      {points.map((point, j) => (
+                        <li key={copy["detail" + i + "-" + j] || point}>
+                          {copy["detail" + i + "-" + j] || point}
+                        </li>
                       ))}
                     </ul>
                     {projects[i] && (

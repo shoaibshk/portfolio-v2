@@ -1,3 +1,4 @@
+import { useCopy } from "./content";
 import { useState, useEffect } from "react";
 import { Carousel } from "./carousel";
 import { work } from "./work";
@@ -9,6 +10,7 @@ function renderProjects(filter: string, cards: React.ReactNode[]) {
   );
 }
 export default function Projects({ quick }: { quick: boolean }) {
+  const copy = useCopy();
   const [filter, setFilter] = useState("All");
   useEffect(() => {
     const selected = new URLSearchParams(location.search).get("area");
@@ -69,9 +71,9 @@ export default function Projects({ quick }: { quick: boolean }) {
                   </div>
                 </div>
               )}
-              <small>{p.context}</small>
-              <h3>{p.title} ↗</h3>
-              <p>{p.summary}</p>
+              <small>{copy[p.slug + "context"] || p.context}</small>
+              <h3>{copy[p.slug + "title"] || p.title} ↗</h3>
+              <p>{copy[p.slug + "summary"] || p.summary}</p>
             </a>
           )),
       )}

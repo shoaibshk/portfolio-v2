@@ -10,6 +10,7 @@ with sync_playwright() as pw:
         page = browser.new_page(viewport={'width': width, 'height': height}, reduced_motion='reduce')
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
+        page.route('https://*.supabase.co/**',lambda r:r.fulfill(status=200,json=[]))
         page.goto(url, wait_until='networkidle')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         expect(page.locator('.card')).to_have_count(0)
@@ -35,7 +36,7 @@ with sync_playwright() as pw:
             expect(interests.locator('dialog')).to_be_visible()
             if name=='Reading':
                 expect(interests.locator('li')).to_have_count(3)
-                if os.getenv('CAPTURE'): page.screenshot(path=f'../journal/v11/books-{width}.png')
+                if os.getenv('CAPTURE'): page.screenshot(path=f'../journal/v12/books-{width}.png')
             page.keyboard.press('Escape')
         interests.get_by_role('button',name='Previous interest').click()
         page.locator('nav a[href="#work"]').click()
@@ -58,12 +59,12 @@ with sync_playwright() as pw:
             expect(projects.locator('.card')).to_have_count(count)
         if os.getenv('CAPTURE'):
             page.add_style_tag(content='header{visibility:hidden}')
-            projects.screenshot(path=f'../journal/v11/projects-{width}.png')
+            projects.screenshot(path=f'../journal/v12/projects-{width}.png')
             page.add_style_tag(content='header{visibility:visible}')
         picker = page.get_by_label('Colour theme')
         expect(picker).to_have_value('sand')
         page.locator('#certifications').evaluate("el=>el.scrollIntoView()")
-        expect(page.locator('.badge')).to_have_count(5)
+        expect(page.locator('.badge')).to_have_count(6)
         page.locator('nav a[href="#experience"]').click()
         expect(page.locator('.road button')).to_have_count(7)
         for el in page.locator('img:not(.scene img)').all():
@@ -91,7 +92,7 @@ with sync_playwright() as pw:
             assert detail.locator('li').count()>=4
             if 'Sopra Steria' in stop.inner_text() and os.getenv('CAPTURE'):
                 page.wait_for_timeout(750)
-                page.locator('.expanded').screenshot(path=f'../journal/v11/sopra-{width}.png')
+                page.locator('.expanded').screenshot(path=f'../journal/v12/sopra-{width}.png')
             if 'CarDekho' in stop.inner_text():
                 expect(stop).to_contain_text('Jun 2019')
             page.keyboard.press('Escape')
@@ -106,19 +107,19 @@ with sync_playwright() as pw:
         if os.getenv('CAPTURE'):
             page.add_style_tag(content="header{visibility:hidden}")
             for section in ['certifications','interests']:
-                page.locator('#'+section).screenshot(path=f'../journal/v11/{section}-{width}.png')
+                page.locator('#'+section).screenshot(path=f'../journal/v12/{section}-{width}.png')
             page.mouse.move(0,0)
             page.evaluate('document.activeElement.blur()')
             page.locator('.road > li').nth(3).evaluate('el=>el.scrollIntoView({block:"center"})')
             page.wait_for_timeout(550)
 
-            page.screenshot(path=f'../journal/v11/10-road-{width}.png')
-            page.locator('#about').screenshot(path=f'../journal/v11/11-about-{width}.png')
+            page.screenshot(path=f'../journal/v12/10-road-{width}.png')
+            page.locator('#about').screenshot(path=f'../journal/v12/11-about-{width}.png')
             page.add_style_tag(content="header{visibility:visible}")
         page.evaluate('scrollTo(0,0)')
         if os.getenv('CAPTURE'):
-            page.screenshot(path=f'../journal/v11/12-home-{width}.png')
-        page.get_by_role('button', name='Dark mode').click()
+            page.screenshot(path=f'../journal/v12/12-home-{width}.png')
+        picker.select_option('dark')
         page.reload(wait_until='networkidle')
         expect(page.locator('html')).to_have_attribute('data-theme','dark')
         page.get_by_role('button', name='Recruiter view').click()
@@ -132,7 +133,7 @@ with sync_playwright() as pw:
         page.locator('.card').click()
         expect(page.locator('h1')).to_have_text('ISOCEL')
         if os.getenv('CAPTURE') and width == 1440:
-            page.screenshot(path='../journal/v11/13-isocel.png')
+            page.screenshot(path='../journal/v12/13-isocel.png')
         page.go_back(wait_until='networkidle')
         expect(page.locator('.card')).to_have_count(1)
         for slug in ('squeegy','quickplate','print','isocel','koda','lifestyle'):
