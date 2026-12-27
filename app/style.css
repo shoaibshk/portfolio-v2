@@ -1469,4 +1469,6 @@ body:has(dialog[open]) {
 }
 
 /* Reserved companion perches avoid overlays and layout shifts. */
-.mascot-spot { min-height: 156px; display: flex; justify-content: flex-end; padding-right: clamp(12px, 5vw, 72px); }
+.mascot-spot { display: none; }
+body:has([data-mascot-dock]) { padding-bottom: 156px; }
+@media (max-width: 600px) { body:has([data-mascot-dock]) { padding-bottom: calc(108px + env(safe-area-inset-bottom)); } }
