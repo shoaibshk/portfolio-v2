@@ -1467,3 +1467,6 @@ body:has(dialog[open]) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+/* Reserved companion perches avoid overlays and layout shifts. */
+.mascot-spot { min-height: 156px; display: flex; justify-content: flex-end; padding-right: clamp(12px, 5vw, 72px); }
