@@ -5,6 +5,7 @@ import { useCopy, useMedia } from "./content";
 import { profile } from "./profile";
 import dynamic from "next/dynamic";
 import Deferred from "./deferred";
+const Mascot = dynamic(() => import("./mascot"), { ssr: false });
 const Journey = dynamic(() => import("./journey"), {
   loading: () => <div className="reserve" />,
 });
@@ -179,6 +180,7 @@ export default function Home() {
           </div>
           {!quick && <Sculpture />}
         </div>
+        <div id="mascot-welcome" className="mascot-spot" data-mascot-spot />
         <section id="about">
           <div className="profile">
             <img
@@ -213,6 +215,7 @@ export default function Home() {
               </a>
             </div>
           </div>
+          <div id="mascot-about" className="mascot-spot" data-mascot-spot />
           {!quick && (
             <Deferred id="interests">
               <Interests />
@@ -236,7 +239,9 @@ export default function Home() {
           </a>
           <a href="https://github.com/shoaibshk">GitHub ↗</a>
         </section>
+        <div id="mascot-contact" className="mascot-spot" data-mascot-spot />
       </main>
+      <Mascot />
     </>
   );
 }
