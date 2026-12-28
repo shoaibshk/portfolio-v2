@@ -1,0 +1,4 @@
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('portfolio-media','portfolio-media',false,5242880,array['application/pdf','image/webp','image/png','image/jpeg']);
+create policy portfolio_media_owner on storage.objects for insert to authenticated with check (bucket_id='portfolio-media' and (select portfolio_private.is_owner()));
+create policy portfolio_media_owner_read on storage.objects for select to authenticated using (bucket_id='portfolio-media' and (select portfolio_private.is_owner()));
+create policy portfolio_media_live on storage.objects for select to anon,authenticated using (bucket_id='portfolio-media' and exists (select 1 from public.portfolio_content c where c.section='site' and c.stage='published' and storage.objects.name in (c.content->>'resume', c.content->>'portrait')));
