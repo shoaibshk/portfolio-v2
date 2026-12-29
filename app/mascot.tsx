@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./mascot.module.css";
+import { at, clear, route, survey, type Move, type Point } from "./mascot-world";
 
 const storageKey = "portfolio-mascot-hidden";
 export default function Mascot() {
@@ -15,65 +16,79 @@ export default function Mascot() {
     setReady(true);
   }, []);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || hidden) return;
     const el = walker.current;
     if (!el) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, x = 12, target = 12, last = 0;
+    let frame=0, wake: ReturnType<typeof setTimeout>, refresh: ReturnType<typeof setTimeout>;
+    let world=survey(el.offsetWidth,el.offsetHeight), point: Point | null=null, motion: Move | null=null;
+    let started=0, duration=0, previousScroll=scrollY, turns=0;
+    const visited=new Map<string,number>();
+    const size=()=>({w:el.offsetWidth,h:el.offsetHeight});
+    function draw() {
+      if(!point)return;
+      el!.style.transform=`translate3d(${point.x}px,${point.y-el!.offsetHeight}px,0)`;
+      el!.dataset.surface=point.surface;
+    }
+    function stop() { cancelAnimationFrame(frame); clearTimeout(wake); motion=null; el!.dataset.action='rest'; }
     function measure() {
-      const width = window.visualViewport?.width || innerWidth;
-      const range = Math.max(0, width - el!.offsetWidth - 24);
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      target = 12 + range * Math.max(0, Math.min(1, scrollY / maxScroll));
-      x = Math.max(12, Math.min(x, 12 + range));
-      if (reduce.matches || hidden) {
-        x = 12 + range;
-        el!.style.transform = `translate3d(${x}px,0,0)`;
-        el!.dataset.walking = "false";
-        cancelAnimationFrame(frame); frame = 0;
-        return;
+      stop();
+      const {w,h}=size(); world=survey(w,h);
+      if (reduce.matches || document.hidden || document.querySelector('dialog[open]')) { el!.style.visibility='hidden'; return; }
+      if(!point || !clear(point,world.blocks,w,h,world.width,world.height,world.ceiling)) {
+        point=world.points.find(p=>p.y>world.ceiling+h+12) || world.points[0] || null;
       }
-      if (!frame && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(step); }
+      el!.style.visibility=point?'visible':'hidden';
+      if(point) { draw(); wake=setTimeout(choose,650); }
     }
-    function step(now: number) {
-      frame = 0;
-      if (document.hidden || el!.querySelector(":focus-visible")) {
-        el!.dataset.walking = "false";
-        return;
+    function choose() {
+      if(!point || document.hidden || reduce.matches || document.querySelector('dialog[open]'))return;
+      const {w,h}=size();
+      const options=world.points.map(p=>route(point!,p,world.blocks,w,h,world.width,world.height,world.ceiling)).filter((m):m is Move=>m!==null);
+      // Prefer new surfaces, but alternate walking, climbing and jumping when feasible.
+      const preferred=['walk','climb','jump'][turns%3];
+      options.sort((a,b)=>{
+        const score=(m:Move)=>(visited.get(m.to.surface)||0)*4+(m.kind===preferred?-3:0)+Math.hypot(m.to.x-point!.x,m.to.y-point!.y)/500;
+        return score(a)-score(b);
+      });
+      const next=options.find(m=>m.kind==='climb' && (visited.get(m.to.surface)||0)<3) || options[0];
+      if(!next){el!.dataset.action='rest';wake=setTimeout(measure,2200);return;}
+      motion=next; started=performance.now();
+      duration=next.kind==='jump'?1000:Math.max(700,Math.hypot(next.to.x-next.from.x,next.to.y-next.from.y)/(next.kind==='climb'?.065:.10));
+      el!.dataset.action=next.kind;
+      el!.dataset.direction=next.to.x<next.from.x?'left':'right';
+      frame=requestAnimationFrame(step);
+    }
+    function step(now:number) {
+      if(!motion)return;
+      const t=Math.min(1,(now-started)/duration), next=at(motion,t), {w,h}=size();
+      if(!clear(next,world.blocks,w,h,world.width,world.height,world.ceiling)){measure();return;}
+      point=next;draw();
+      if(t<1)frame=requestAnimationFrame(step);
+      else {
+        visited.set(point.surface,(visited.get(point.surface)||0)+1);turns++;
+        motion=null;el!.dataset.action=turns%3===0?'sit':'rest';
+        wake=setTimeout(choose,turns%3===0?2500:1000);
       }
-      const dt = Math.min(40, now - last); last = now;
-      const delta = target - x;
-      const moving = Math.abs(delta) > .8;
-      el!.dataset.walking = String(moving);
-      if (moving) {
-        el!.dataset.direction = delta < 0 ? "left" : "right";
-        x += Math.sign(delta) * Math.min(Math.abs(delta), dt * .65);
-      } else x = target;
-      el!.style.transform = `translate3d(${x}px,0,0)`;
-      if (moving) frame = requestAnimationFrame(step);
     }
-    const visibility = () => {
-      if (document.hidden) { cancelAnimationFrame(frame); frame = 0; el.dataset.walking = "false"; }
-      else measure();
-    };
+    function changed() {
+      stop();
+      if(point){point={...point,y:point.y-(scrollY-previousScroll)};draw();}
+      previousScroll=scrollY;
+      // Re-measure after scrolling/layout settles; no stale collision paths.
+      clearTimeout(refresh);refresh=setTimeout(measure,140);
+    }
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(document.body);
-    window.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
-    window.visualViewport?.addEventListener("resize", measure);
-    document.addEventListener("visibilitychange", visibility);
-    el.addEventListener("focusout", measure);
-    reduce.addEventListener("change", measure);
-    return () => {
-      cancelAnimationFrame(frame); observer.disconnect();
-      window.removeEventListener("scroll", measure);
-      window.removeEventListener("resize", measure);
-      window.visualViewport?.removeEventListener("resize", measure);
-      document.removeEventListener("visibilitychange", visibility);
-      el.removeEventListener("focusout", measure);
-      reduce.removeEventListener("change", measure);
-    };
+    const main=document.querySelector('main');
+    const resize=new ResizeObserver(changed); if(main)resize.observe(main);
+    const mutation=new MutationObserver(changed);if(main)mutation.observe(main,{childList:true,subtree:true});
+    const visibility=()=>{if(document.hidden){stop();el.style.visibility='hidden';}else measure();};
+    window.addEventListener('scroll',changed,{passive:true});window.addEventListener('resize',changed);
+    window.visualViewport?.addEventListener('resize',changed);
+    document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',measure);
+    document.addEventListener('click',changed);
+    main?.addEventListener('transitionend',changed);main?.addEventListener('load',changed,true);
+    return ()=>{stop();clearTimeout(refresh);resize.disconnect();mutation.disconnect();window.removeEventListener('scroll',changed);window.removeEventListener('resize',changed);window.visualViewport?.removeEventListener('resize',changed);document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',measure);document.removeEventListener('click',changed);main?.removeEventListener('transitionend',changed);main?.removeEventListener('load',changed,true);};
   }, [ready, hidden]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   function toggle() {
@@ -89,8 +104,8 @@ export default function Mascot() {
   if (!ready) return null;
   return createPortal(
     <div className={styles.dock} data-mascot-dock>
-    <div ref={walker} className={styles.companion} data-mascot data-hidden={hidden} data-walking="false" data-direction="right">
-      {!hidden && <button type="button" className={`${styles.character} ${wave ? styles.greeting : ""}`} onClick={greet} aria-label="Say hello to the mascot" title="Say hello">
+    <div ref={walker} className={styles.companion} data-mascot data-hidden={hidden} data-action="rest" data-direction="right">
+      {!hidden && <div className={`${styles.character} ${wave ? styles.greeting : ""}`} aria-hidden="true">
         <svg viewBox="0 0 160 190" aria-hidden="true" focusable="false">
           <g className={styles.figure} fill="#090909">
             <g className={styles.legs}>
@@ -119,7 +134,10 @@ export default function Mascot() {
             </g>
           </g>
         </svg>
-      </button>}
+      </div>}
+    </div>
+    <div className={styles.controls}>
+      {!hidden && <button type="button" className={styles.toggle} onClick={greet} aria-label="Say hello to the mascot">Wave</button>}
       <button type="button" className={styles.toggle} onClick={toggle} aria-label={hidden ? "Show mascot" : "Hide mascot"}>{hidden ? "Show companion" : "Hide companion"}</button>
     </div></div>, document.body
   );
