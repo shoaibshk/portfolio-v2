@@ -1470,5 +1470,5 @@ body:has(dialog[open]) {
 
 /* Reserved companion perches avoid overlays and layout shifts. */
 .mascot-spot { display: none; }
-body:has([data-mascot-dock]) { padding-bottom: 156px; }
-@media (max-width: 600px) { body:has([data-mascot-dock]) { padding-bottom: calc(108px + env(safe-area-inset-bottom)); } }
+
+
