@@ -1,47 +1,43 @@
-.companion { width: 138px; height: 152px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-.character { display: block; border: 0; padding: 0; margin: 0; width: 104px; height: 124px; background: transparent; border-radius: 24px; cursor: pointer; }
-.character:hover { background: transparent; transform: none; }
-.character svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1px #fff8); }
-:global([data-theme="dark"]) .character svg { filter: drop-shadow(1px 0 0 #f7efe0) drop-shadow(-1px 0 0 #f7efe0) drop-shadow(0 1px 0 #f7efe0); }
-.toggle { font: inherit; font-size: 11px; line-height: 1.3; min-height: 28px; padding: 4px 8px; border: 0; background: transparent; color: var(--ink); opacity: .8; cursor: pointer; }
-.toggle:hover { opacity: 1; background: var(--paper); }
-.character:focus-visible, .toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.eyes { transform-origin: 81px 49px; animation: blink 6s infinite; }
-.arm { transform-origin: 48px 101px; animation: wave 1.4s ease-in-out 1; }
-.greeting .arm { animation: wave 450ms ease-in-out 3; }
-.greeting .brow { transform: translateY(-3px); }
-.greeting .head { transform: rotate(-5deg); transform-origin: 81px 90px; }
-.head, .brow { transition: transform 200ms ease; }
-@keyframes blink { 0%, 43%, 47%, 100% { transform: scaleY(1); } 45% { transform: scaleY(.08); } }
-@keyframes wave { 0%,100% { transform: rotate(0); } 50% { transform: rotate(18deg); } }
-@keyframes arrival { 0% { opacity: 0; transform: translateY(15px); } 45% { opacity: 1; transform: translateY(-12px); } 100% { transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .character, .eyes, .arm, .greeting .arm { animation: none; } .head, .brow { transition: none; } }
-
-.dock { position: fixed; bottom: 0; left: 0; right: 0; height: 156px; z-index: 15; pointer-events: none; padding-bottom: env(safe-area-inset-bottom); }
-.dock .companion { position: absolute; left: 0; bottom: env(safe-area-inset-bottom, 0px); will-change: transform; }
-.character, .toggle { pointer-events: auto; }
-.toggle { border-radius: 20px; background: var(--paper); opacity: 1; }
-.figure { transform-origin: 80px 95px; }
-.companion[data-direction="left"] .figure { transform: scaleX(-1); }
-.leftLeg { transform-origin: 71px 136px; }
-.rightLeg { transform-origin: 96px 136px; }
-.backArm { transform-origin: 106px 101px; }
-.companion[data-walking="true"] .leftLeg { animation: stride 500ms ease-in-out infinite; }
-.companion[data-walking="true"] .rightLeg { animation: stride 500ms ease-in-out -250ms infinite; }
-.companion[data-walking="true"] .backArm { animation: stride 500ms ease-in-out infinite; }
-.companion[data-walking="true"] .arm { animation: swing 500ms ease-in-out -250ms infinite; }
-.companion[data-walking="true"] .character svg { animation: bob 250ms ease-in-out infinite; }
-.companion[data-hidden="true"] { height: 40px; }
-:global(body:has(dialog[open])) .dock { visibility: hidden; }
-@keyframes stride { 0%,100% { transform: rotate(-19deg); } 50% { transform: rotate(19deg); } }
-@keyframes swing { 0%,100% { transform: rotate(-48deg); } 50% { transform: rotate(-76deg); } }
-@keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
-@media (max-width: 600px) {
-  .dock { height: 108px; }
-  .dock .companion { width: 108px; height: 106px; }
-  .character { width: 65px; height: 78px; }
-  .toggle { font-size: 10px; min-height: 28px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .companion *, .companion[data-walking="true"] * { animation: none !important; transition: none !important; }
-}
+.dock { position:fixed; inset:0; z-index:15; pointer-events:none; overflow:hidden; }
+.companion { position:absolute; left:0; top:0; width:64px; height:76px; visibility:hidden; will-change:transform; pointer-events:none; }
+.character, .character svg { display:block; width:100%; height:100%; }
+.character svg { overflow:visible; filter:drop-shadow(0 0 1px #fff8); }
+:global([data-theme="dark"]) .character svg { filter:drop-shadow(1px 0 0 #f7efe0) drop-shadow(-1px 0 0 #f7efe0); }
+.controls { position:absolute; right:12px; bottom:calc(8px + env(safe-area-inset-bottom)); display:flex; gap:4px; pointer-events:auto; }
+.toggle { font:inherit; font-size:11px; min-height:32px; padding:5px 9px; border:1px solid var(--ink); border-radius:20px; background:var(--paper); color:var(--ink); cursor:pointer; }
+.toggle:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+.figure { transform-origin:80px 95px; }
+.companion[data-direction="left"] .figure { transform:scaleX(-1); }
+.leftLeg { transform-origin:71px 136px; }
+.rightLeg { transform-origin:96px 136px; }
+.arm { transform-origin:48px 101px; transform:rotate(-55deg); }
+.backArm { transform-origin:106px 101px; }
+.eyes { transform-origin:81px 49px; animation:blink 6s infinite; }
+.companion[data-action="walk"] .leftLeg { animation:stride 550ms ease-in-out infinite; }
+.companion[data-action="walk"] .rightLeg { animation:stride 550ms ease-in-out -275ms infinite; }
+.companion[data-action="walk"] .arm { animation:swing 550ms ease-in-out infinite; }
+.companion[data-action="walk"] .backArm { animation:stride 550ms ease-in-out -275ms infinite; }
+.companion[data-action="jump"] .leftLeg { transform:rotate(-30deg); }
+.companion[data-action="jump"] .rightLeg { transform:rotate(30deg); }
+.companion[data-action="jump"] .arm { transform:rotate(5deg); }
+.companion[data-action="jump"] .backArm { transform:rotate(-115deg); }
+.companion[data-action="climb"] .arm { animation:reach 650ms ease-in-out infinite; }
+.companion[data-action="climb"] .backArm { animation:pull 650ms ease-in-out -325ms infinite; }
+.companion[data-action="climb"] .leftLeg { animation:stride 650ms ease-in-out infinite; }
+.companion[data-action="climb"] .rightLeg { animation:stride 650ms ease-in-out -325ms infinite; }
+.companion[data-action="sit"] .leftLeg { transform:rotate(-65deg); }
+.companion[data-action="sit"] .rightLeg { transform:rotate(-55deg); }
+.companion[data-action="rest"] .head { animation:look 4s ease-in-out infinite; transform-origin:81px 90px; }
+.greeting .arm { animation:wave 450ms ease-in-out 3 !important; }
+.greeting .brow { transform:translateY(-3px); }
+:global(body:has(dialog[open])) .dock { visibility:hidden; }
+:global(body:has(dialog[open])) .companion { visibility:hidden !important; }
+@keyframes blink { 0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)} }
+@keyframes stride {0%,100%{transform:rotate(-19deg)}50%{transform:rotate(19deg)}}
+@keyframes swing {0%,100%{transform:rotate(-48deg)}50%{transform:rotate(-76deg)}}
+@keyframes reach {0%,100%{transform:rotate(10deg)}50%{transform:rotate(-35deg)}}
+@keyframes pull {0%,100%{transform:rotate(-125deg)}50%{transform:rotate(-70deg)}}
+@keyframes wave {0%,100%{transform:rotate(0)}50%{transform:rotate(18deg)}}
+@keyframes look {0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@media(max-width:600px){.companion{width:46px;height:55px}.toggle{font-size:10px}.controls{right:8px}}
+@media(prefers-reduced-motion:reduce){.companion{display:none}.companion *{animation:none!important}.controls button:first-child:not(:last-child){display:none}}
